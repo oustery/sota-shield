@@ -269,89 +269,113 @@ object PlatformBridge {
         val json = JSONObject()
         when (info) {
             is CellInfoLte -> {
+                val identity = info.cellIdentity
+                val signal = info.signalStrength
                 json.put("rat", "LTE")
                 json.put("registered", info.isRegistered)
-                json.put("mcc", info.mccString)
-                json.put("mnc", info.mncString)
-                json.put("tac", info.tac)
-                json.put("ci", info.ci)
-                json.put("pci", info.pci)
-                json.put("arfcn", info.arfcn)
-                json.put("band", info.band)
-                json.put("rsrp", info.rsrp)
-                json.put("rsrq", info.rsrq)
-                json.put("rssi", info.rssi)
-                json.put("sinr", info.sinr.toDouble())
-                json.put("ta", info.ta)
-                json.put("level", info.level)
+                json.put("mcc", identity.mccString ?: JSONObject.NULL)
+                json.put("mnc", identity.mncString ?: JSONObject.NULL)
+                json.put("tac", identity.tac)
+                json.put("ci", identity.ci)
+                json.put("pci", identity.pci)
+                json.put("arfcn", identity.earfcn)
+                json.put(
+                    "band",
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        identity.bands.firstOrNull() ?: JSONObject.NULL
+                    } else {
+                        JSONObject.NULL
+                    }
+                )
+                json.put("rsrp", signal.rsrp)
+                json.put("rsrq", signal.rsrq)
+                json.put("rssi", signal.rssi)
+                json.put("sinr", signal.sinr.toDouble())
+                json.put("ta", signal.timingAdvance)
+                json.put("level", signal.level)
             }
             is CellInfoNr -> {
+                val identity = info.cellIdentity
+                val signal = info.signalStrength
                 json.put("rat", "NR")
                 json.put("registered", info.isRegistered)
-                json.put("mcc", info.mccString)
-                json.put("mnc", info.mncString)
-                json.put("tac", info.tac)
-                json.put("ci", info.nci)
-                json.put("pci", info.pci)
-                json.put("arfcn", info.arfcn)
-                json.put("band", info.band)
-                json.put("rsrp", info.rsrp)
-                json.put("rsrq", info.rsrq)
-                json.put("rssi", info.rssi)
-                json.put("sinr", info.sinr.toDouble())
-                json.put("ta", info.ta)
-                json.put("level", info.level)
+                json.put("mcc", identity.mccString ?: JSONObject.NULL)
+                json.put("mnc", identity.mncString ?: JSONObject.NULL)
+                json.put("tac", identity.tac)
+                json.put("ci", identity.nci)
+                json.put("pci", identity.pci)
+                json.put("arfcn", identity.narfcn)
+                json.put(
+                    "band",
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        identity.bands.firstOrNull() ?: JSONObject.NULL
+                    } else {
+                        JSONObject.NULL
+                    }
+                )
+                json.put("rsrp", signal.ssRsrp)
+                json.put("rsrq", signal.ssRsrq)
+                json.put("rssi", JSONObject.NULL)
+                json.put("sinr", signal.ssSinr.toDouble())
+                json.put("ta", JSONObject.NULL)
+                json.put("level", signal.level)
             }
             is CellInfoGsm -> {
+                val identity = info.cellIdentity
+                val signal = info.signalStrength
                 json.put("rat", "GSM")
                 json.put("registered", info.isRegistered)
-                json.put("mcc", info.mccString)
-                json.put("mnc", info.mncString)
-                json.put("tac", info.lac)
-                json.put("ci", info.cid)
-                json.put("pci", info.psc)
-                json.put("arfcn", info.arfcn)
+                json.put("mcc", identity.mccString ?: JSONObject.NULL)
+                json.put("mnc", identity.mncString ?: JSONObject.NULL)
+                json.put("tac", identity.lac)
+                json.put("ci", identity.cid)
+                json.put("pci", JSONObject.NULL)
+                json.put("arfcn", identity.arfcn)
                 json.put("band", JSONObject.NULL)
                 json.put("rsrp", JSONObject.NULL)
                 json.put("rsrq", JSONObject.NULL)
-                json.put("rssi", info.rssi)
+                json.put("rssi", signal.rssi)
                 json.put("sinr", JSONObject.NULL)
                 json.put("ta", JSONObject.NULL)
-                json.put("level", info.level)
+                json.put("level", signal.level)
             }
             is CellInfoWcdma -> {
+                val identity = info.cellIdentity
+                val signal = info.signalStrength
                 json.put("rat", "WCDMA")
                 json.put("registered", info.isRegistered)
-                json.put("mcc", info.mccString)
-                json.put("mnc", info.mncString)
-                json.put("tac", info.lac)
-                json.put("ci", info.cid)
-                json.put("pci", info.psc)
-                json.put("arfcn", info.arfcn)
+                json.put("mcc", identity.mccString ?: JSONObject.NULL)
+                json.put("mnc", identity.mncString ?: JSONObject.NULL)
+                json.put("tac", identity.lac)
+                json.put("ci", identity.cid)
+                json.put("pci", identity.psc)
+                json.put("arfcn", identity.uarfcn)
                 json.put("band", JSONObject.NULL)
                 json.put("rsrp", JSONObject.NULL)
                 json.put("rsrq", JSONObject.NULL)
-                json.put("rssi", info.rssi)
+                json.put("rssi", signal.rssi)
                 json.put("sinr", JSONObject.NULL)
                 json.put("ta", JSONObject.NULL)
-                json.put("level", info.level)
+                json.put("level", signal.level)
             }
             is CellInfoCdma -> {
+                val identity = info.cellIdentity
+                val signal = info.signalStrength
                 json.put("rat", "CDMA")
                 json.put("registered", info.isRegistered)
-                json.put("mcc", info.mccString)
-                json.put("mnc", info.mncString)
-                json.put("tac", info.lac)
-                json.put("ci", info.cid)
+                json.put("mcc", JSONObject.NULL)
+                json.put("mnc", JSONObject.NULL)
+                json.put("tac", identity.lac)
+                json.put("ci", identity.cid)
                 json.put("pci", JSONObject.NULL)
                 json.put("arfcn", JSONObject.NULL)
                 json.put("band", JSONObject.NULL)
                 json.put("rsrp", JSONObject.NULL)
                 json.put("rsrq", JSONObject.NULL)
-                json.put("rssi", info.rssi)
+                json.put("rssi", signal.rssi)
                 json.put("sinr", JSONObject.NULL)
                 json.put("ta", JSONObject.NULL)
-                json.put("level", info.level)
+                json.put("level", signal.level)
             }
             else -> return null
         }
