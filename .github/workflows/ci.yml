@@ -48,7 +48,7 @@ jobs:
           clippy_status=$?
           cat clippy-stderr.txt >&2
           python3 - <<'PYEOF'
-          import json, sys
+          import json, os, sys
           found = 0
           for line in open("clippy-messages.json", encoding="utf-8", errors="replace"):
               try:
