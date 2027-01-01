@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: sota-shield 0.1.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "sota"
+msgid "Щит"
+msgstr "Shield"
+
+msgctxt "sota"
+msgid "Эфир"
+msgstr "Air"
+
+msgctxt "sota"
+msgid "Журнал"
+msgstr "Journal"
+
+msgctxt "sota"
+msgid "Карта"
+msgstr "Map"
+
+msgctxt "sota"
+msgid "Ещё"
+msgstr "More"
+
+msgctxt "sota"
+msgid "Мониторинг активен"
+msgstr "Monitoring active"
+
+msgctxt "sota"
+msgid "Мониторинг выключен"
+msgstr "Monitoring off"
+
+msgctxt "sota"
+msgid "Индикатор аномалии"
+msgstr "Anomaly indicator"
+
+msgctxt "sota"
+msgid "уверенность"
+msgstr "confidence"
+
+msgctxt "sota"
+msgid "Уверенность"
+msgstr "Confidence"
+
+msgctxt "sota"
+msgid "Обслуживающая сота"
+msgstr "Serving cell"
+
+msgctxt "sota"
+msgid "Сигнал"
+msgstr "Signal"
+
+msgctxt "sota"
+msgid "Почему такой балл"
+msgstr "Why this score"
+
+msgctxt "sota"
+msgid "Последние измерения"
+msgstr "Latest measurements"
+
+msgctxt "sota"
+msgid "Соты в эфире"
+msgstr "Cells in the air"
+
+msgctxt "sota"
+msgid "Только те данные, которые телефон отдаёт штатно."
+msgstr "Only the data the phone exposes by design."
+
+msgctxt "sota"
+msgid "История CAI"
+msgstr "CAI history"
+
+msgctxt "sota"
+msgid "Эпизоды аномалии"
+msgstr "Anomaly episodes"
+
+msgctxt "sota"
+msgid "Схематичная карта"
+msgstr "Schematic map"
+
+msgctxt "sota"
+msgid "Подложка OpenStreetMap подключается по запросу, с учётом политики использования."
+msgstr "The OpenStreetMap tile layer is enabled on request and follows the usage policy."
+
+msgctxt "sota"
+msgid "Слой OpenStreetMap"
+msgstr "OpenStreetMap layer"
+
+msgctxt "sota"
+msgid "Атрибуция и кэш обязательны"
+msgstr "Attribution and caching are required"
+
+msgctxt "sota"
+msgid "Внешние источники"
+msgstr "External sources"
+
+msgctxt "sota"
+msgid "OpenCelliD, геокодирование, высота"
+msgstr "OpenCelliD, geocoding, elevation"
+
+msgctxt "sota"
+msgid "Офлайн-режим"
+msgstr "Offline mode"
+
+msgctxt "sota"
+msgid "Локальный алгоритм без сети"
+msgstr "Local algorithm, no network"
+
+msgctxt "sota"
+msgid "Проверить доступность данных"
+msgstr "Check data availability"
+
+msgctxt "sota"
+msgid "Настройки"
+msgstr "Settings"
+
+msgctxt "sota"
+msgid "Мониторинг"
+msgstr "Monitoring"
+
+msgctxt "sota"
+msgid "Пассивный сбор телеметрии"
+msgstr "Passive telemetry collection"
+
+msgctxt "sota"
+msgid "Экспорт данных"
+msgstr "Export data"
+
+msgctxt "sota"
+msgid "Поделиться отчётом"
+msgstr "Share report"
+
+msgctxt "sota"
+msgid "Сбросить базис"
+msgstr "Reset baseline"
+
+msgctxt "sota"
+msgid "Очистить журнал"
+msgstr "Clear journal"
+
+msgctxt "sota"
+msgid "Проверить уведомление"
+msgstr "Test notification"
+
+msgctxt "sota"
+msgid "О приложении"
+msgstr "About"
+
+msgctxt "sota"
+msgid "Обновлено"
+msgstr "Updated"
+
+msgctxt "sota"
+msgid "Закрыть"
+msgstr "Close"
+
+msgctxt "sota"
+msgid "Пассивный монитор сотового эфира"
+msgstr "Passive cellular air monitor"
+
+msgctxt "sota"
+msgid "Приложение не перехватывает трафик, не глушит и не собирает IMSI/IMEI. Оценка вероятностная и не является доказательством."
+msgstr "The app does not intercept traffic, does not jam and never collects IMSI/IMEI. The score is probabilistic, not proof."
+
+msgctxt "sota"
+msgid "Система запросит доступ к геолокации и данным сети только когда это понадобится для оценки."
+msgstr "The system asks for location and network access only when the estimate needs it."
+
+msgctxt "sota"
+msgid "Понятно, продолжить"
+msgstr "Understood, continue"

@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: sota-shield 0.1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "sota"
+msgid "Щит"
+msgstr "Щит"
+
+msgctxt "sota"
+msgid "Эфир"
+msgstr "Эфир"
+
+msgctxt "sota"
+msgid "Журнал"
+msgstr "Журнал"
+
+msgctxt "sota"
+msgid "Карта"
+msgstr "Карта"
+
+msgctxt "sota"
+msgid "Ещё"
+msgstr "Ещё"
+
+msgctxt "sota"
+msgid "Мониторинг активен"
+msgstr "Мониторинг активен"
+
+msgctxt "sota"
+msgid "Мониторинг выключен"
+msgstr "Мониторинг выключен"
+
+msgctxt "sota"
+msgid "Индикатор аномалии"
+msgstr "Индикатор аномалии"
+
+msgctxt "sota"
+msgid "уверенность"
+msgstr "уверенность"
+
+msgctxt "sota"
+msgid "Уверенность"
+msgstr "Уверенность"
+
+msgctxt "sota"
+msgid "Обслуживающая сота"
+msgstr "Обслуживающая сота"
+
+msgctxt "sota"
+msgid "Сигнал"
+msgstr "Сигнал"
+
+msgctxt "sota"
+msgid "Почему такой балл"
+msgstr "Почему такой балл"
+
+msgctxt "sota"
+msgid "Последние измерения"
+msgstr "Последние измерения"
+
+msgctxt "sota"
+msgid "Соты в эфире"
+msgstr "Соты в эфире"
+
+msgctxt "sota"
+msgid "Только те данные, которые телефон отдаёт штатно."
+msgstr "Только те данные, которые телефон отдаёт штатно."
+
+msgctxt "sota"
+msgid "История CAI"
+msgstr "История CAI"
+
+msgctxt "sota"
+msgid "Эпизоды аномалии"
+msgstr "Эпизоды аномалии"
+
+msgctxt "sota"
+msgid "Схематичная карта"
+msgstr "Схематичная карта"
+
+msgctxt "sota"
+msgid "Подложка OpenStreetMap подключается по запросу, с учётом политики использования."
+msgstr "Подложка OpenStreetMap подключается по запросу, с учётом политики использования."
+
+msgctxt "sota"
+msgid "Слой OpenStreetMap"
+msgstr "Слой OpenStreetMap"
+
+msgctxt "sota"
+msgid "Атрибуция и кэш обязательны"
+msgstr "Атрибуция и кэш обязательны"
+
+msgctxt "sota"
+msgid "Внешние источники"
+msgstr "Внешние источники"
+
+msgctxt "sota"
+msgid "OpenCelliD, геокодирование, высота"
+msgstr "OpenCelliD, геокодирование, высота"
+
+msgctxt "sota"
+msgid "Офлайн-режим"
+msgstr "Офлайн-режим"
+
+msgctxt "sota"
+msgid "Локальный алгоритм без сети"
+msgstr "Локальный алгоритм без сети"
+
+msgctxt "sota"
+msgid "Проверить доступность данных"
+msgstr "Проверить доступность данных"
+
+msgctxt "sota"
+msgid "Настройки"
+msgstr "Настройки"
+
+msgctxt "sota"
+msgid "Мониторинг"
+msgstr "Мониторинг"
+
+msgctxt "sota"
+msgid "Пассивный сбор телеметрии"
+msgstr "Пассивный сбор телеметрии"
+
+msgctxt "sota"
+msgid "Экспорт данных"
+msgstr "Экспорт данных"
+
+msgctxt "sota"
+msgid "Поделиться отчётом"
+msgstr "Поделиться отчётом"
+
+msgctxt "sota"
+msgid "Сбросить базис"
+msgstr "Сбросить базис"
+
+msgctxt "sota"
+msgid "Очистить журнал"
+msgstr "Очистить журнал"
+
+msgctxt "sota"
+msgid "Проверить уведомление"
+msgstr "Проверить уведомление"
+
+msgctxt "sota"
+msgid "О приложении"
+msgstr "О приложении"
+
+msgctxt "sota"
+msgid "Обновлено"
+msgstr "Обновлено"
+
+msgctxt "sota"
+msgid "Закрыть"
+msgstr "Закрыть"
+
+msgctxt "sota"
+msgid "Пассивный монитор сотового эфира"
+msgstr "Пассивный монитор сотового эфира"
+
+msgctxt "sota"
+msgid "Приложение не перехватывает трафик, не глушит и не собирает IMSI/IMEI. Оценка вероятностная и не является доказательством."
+msgstr "Приложение не перехватывает трафик, не глушит и не собирает IMSI/IMEI. Оценка вероятностная и не является доказательством."
+
+msgctxt "sota"
+msgid "Система запросит доступ к геолокации и данным сети только когда это понадобится для оценки."
+msgstr "Система запросит доступ к геолокации и данным сети только когда это понадобится для оценки."
+
+msgctxt "sota"
+msgid "Понятно, продолжить"
+msgstr "Понятно, продолжить"

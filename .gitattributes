@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.rs text
+*.slint text
+*.kt text
+*.kts text
+*.toml text
+*.md text
+*.yml text
+*.yaml text
+*.xml text
+*.po text
+*.png binary
+*.ttf binary
+*.jar binary
+gradlew text eol=lf
+*.apk binary

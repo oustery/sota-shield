@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/data", "crates/net", "crates/platform", "crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["Oustery"]
+repository = "https://github.com/oustery/sota-shield"
+rust-version = "1.85"
+
+[workspace.dependencies]
+sota-core = { path = "crates/core", version = "0.1.0" }
+sota-data = { path = "crates/data", version = "0.1.0" }
+sota-net = { path = "crates/net", version = "0.1.0" }
+sota-platform = { path = "crates/platform", version = "0.1.0" }
+
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.149"
+thiserror = "2.0.17"
+tracing = "0.1.45"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+tokio = { version = "1.55.1", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "net", "fs"] }
+reqwest = { version = "0.13.6", default-features = false, features = ["rustls", "json", "gzip", "http2", "query"] }
+url = "2.5.7"
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "serde", "std"] }
+jni = "0.22.5"
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+[profile.dev]
+panic = "unwind"

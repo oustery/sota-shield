@@ -1,0 +1,43 @@
+[package]
+name = "sota-app"
+description = "Sota Shield Android application: Slint UI, controller and platform integration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "sota_shield"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "sota-shield-desktop"
+path = "src/bin/desktop.rs"
+
+[dependencies]
+sota-core.workspace = true
+sota-data.workspace = true
+sota-net.workspace = true
+sota-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies.slint]
+version = "1.19.1"
+default-features = false
+features = ["compat-1-2", "std", "backend-android-activity-06", "renderer-skia"]
+
+[target.'cfg(not(target_os = "android"))'.dependencies.slint]
+version = "1.19.1"
+default-features = false
+features = ["compat-1-2", "std", "backend-winit", "renderer-femtovg"]
+
+[build-dependencies]
+slint-build.workspace = true

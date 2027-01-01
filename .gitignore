@@ -1,0 +1,29 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Android / Gradle
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/app/src/main/jniLibs/
+/android/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+keystore.properties
+
+# Build artefacts and reports
+/out/
+/dist/
+*.log
+/tests/output/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
