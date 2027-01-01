@@ -177,9 +177,23 @@ jobs:
           PYEOF
           exit $build_status
 
+      # TEMP-DIAGNOSTIC: surface Gradle errors as an annotation, remove after fix.
       - name: Package debug APKs
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          set +e
+          ./gradlew --no-daemon assembleDebug > gradle.log 2>&1
+          gradle_status=$?
+          tail -n 80 gradle.log
+          python3 - "$gradle_status" <<'PYEOF'
+          import sys
+          lines = open("gradle.log", encoding="utf-8", errors="replace").read().splitlines()
+          keep = [l for l in lines if l.startswith(("FAILURE", "* What went wrong", "> Task", "> Could not", "e: ", "error:", "Caused by:")) or "Exception" in l or "failed" in l.lower()]
+          text = "\n".join((keep or lines)[-60:])
+          esc = text[-6000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error::gradle assembleDebug failed (exit {sys.argv[1]}): {esc}", flush=True)
+          PYEOF
+          exit $gradle_status
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
