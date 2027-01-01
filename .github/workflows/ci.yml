@@ -74,7 +74,7 @@ jobs:
                   cwd = os.getcwd()
                   if fname.startswith(cwd + os.sep):
                       fname = os.path.relpath(fname, cwd)
-                  loc = f",file={fname},line={line_no},col={col_no}"
+                  loc = f",file={fname},line={line_no},endLine={line_no}"
               print(f"::{level}{loc}::{code}: {text}", flush=True)
           print(f"::error::clippy-diagnostic: {found} warning/error message(s), clippy output parsed", flush=True)
           sys.exit(1 if found else 0)
