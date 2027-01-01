@@ -292,7 +292,7 @@ object PlatformBridge {
                 json.put("rsrp", signal.rsrp)
                 json.put("rsrq", signal.rsrq)
                 json.put("rssi", signal.rssi)
-                json.put("sinr", signal.sinr.toDouble())
+                json.put("sinr", signal.rssnr.toDouble())
                 json.put("ta", signal.timingAdvance)
                 json.put("level", signal.level)
             }
@@ -306,7 +306,7 @@ object PlatformBridge {
                 json.put("tac", identity?.tac ?: JSONObject.NULL)
                 json.put("ci", identity?.nci ?: JSONObject.NULL)
                 json.put("pci", identity?.pci ?: JSONObject.NULL)
-                json.put("arfcn", identity?.narfcn ?: JSONObject.NULL)
+                json.put("arfcn", identity?.nrarfcn ?: JSONObject.NULL)
                 json.put(
                     "band",
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -355,7 +355,7 @@ object PlatformBridge {
                 json.put("band", JSONObject.NULL)
                 json.put("rsrp", JSONObject.NULL)
                 json.put("rsrq", JSONObject.NULL)
-                json.put("rssi", signal.rssi)
+                json.put("rssi", signal.dbm)
                 json.put("sinr", JSONObject.NULL)
                 json.put("ta", JSONObject.NULL)
                 json.put("level", signal.level)
