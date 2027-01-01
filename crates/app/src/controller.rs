@@ -452,7 +452,7 @@ impl Controller {
                 );
                 let cai = evaluation.cai;
                 let confidence = evaluation.confidence;
-                let confidence_parts = evaluation.confidence_parts.clone();
+                let confidence_parts = evaluation.confidence_parts;
                 let ts_ms = evaluation.ts_ms;
 
                 let _ = slint::invoke_from_event_loop({

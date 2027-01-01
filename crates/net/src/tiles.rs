@@ -44,10 +44,9 @@ impl TileClient {
         if let Ok(meta) = fs::metadata(&path)
             && let Ok(modified) = meta.modified()
             && let Ok(age) = std::time::SystemTime::now().duration_since(modified)
+            && age < Duration::from_millis(MIN_CACHE_AGE_MS as u64)
         {
-            if age < Duration::from_millis(MIN_CACHE_AGE_MS as u64) {
-                return Ok(fs::read(&path).ok());
-            }
+            return Ok(fs::read(&path).ok());
         }
         let _permit = self
             .semaphore

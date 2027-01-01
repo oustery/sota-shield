@@ -358,16 +358,20 @@ mod tests {
     #[test]
     fn persists_evaluation_baseline_settings_and_episodes() {
         let db = Database::open_in_memory().unwrap();
-        let mut obs = Observation::default();
-        obs.ts_utc_ms = now_ms();
+        let obs = Observation {
+            ts_utc_ms: now_ms(),
+            ..Default::default()
+        };
         let cfg = CaiConfig::default();
         let mut engine = sota_core::cai::CaiEngine::new(cfg.clone());
         let ev = engine.evaluate(&obs);
         db.record_evaluation(&obs, &ev).unwrap();
         db.record_episode(&FinishedEpisode::default()).unwrap();
         db.save_baseline(&BaselineStore::default()).unwrap();
-        let mut settings = Settings::default();
-        settings.lang = Lang::En;
+        let settings = Settings {
+            lang: Lang::En,
+            ..Default::default()
+        };
         db.save_settings(&settings).unwrap();
         assert_eq!(db.history(24, 100).unwrap().len(), 1);
         assert_eq!(db.episodes(10).unwrap().len(), 1);

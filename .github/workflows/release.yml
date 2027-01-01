@@ -79,9 +79,14 @@ jobs:
 
       - name: Install NDK and build tools
         run: |
-          sdkmanager "ndk;30.0.16248370" "build-tools;36.1.0" "platforms;android-36"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          if [ -z "$SDK_ROOT" ]; then
+            SDK_ROOT="$(cd "$(dirname "$(which sdkmanager)")/../../.." && pwd)"
+          fi
+          sdkmanager --sdk_root="$SDK_ROOT" "ndk;30.0.16248370" "build-tools;36.1.0" "platforms;android-36"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
 
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
