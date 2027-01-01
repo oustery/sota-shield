@@ -208,10 +208,9 @@ fn a3(obs: &Observation, cfg: &CaiConfig) -> Evidence {
             >= 2;
     let q = if available { 1.0 } else { 0.0 };
 
-    let mut by_ci: HashMap<
-        (Rat, crate::model::Plmn, Option<u32>, u64),
-        HashSet<(Option<u32>, Option<u32>)>,
-    > = HashMap::new();
+    type CellIdentity = (Rat, crate::model::Plmn, Option<u32>, u64);
+    type PciArfcnPair = (Option<u32>, Option<u32>);
+    let mut by_ci: HashMap<CellIdentity, HashSet<PciArfcnPair>> = HashMap::new();
     for cell in &with_ci {
         let key = (
             cell.key.rat,

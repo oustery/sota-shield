@@ -40,49 +40,8 @@ jobs:
       - name: Formatting
         run: cargo fmt --all -- --check
 
-      # TEMP-DIAGNOSTIC: emit clippy warnings as annotations, remove after fix.
       - name: Clippy
-        run: |
-          set +e
-          cargo clippy --workspace --all-targets --message-format=json > clippy-messages.json 2> clippy-stderr.txt
-          clippy_status=$?
-          cat clippy-stderr.txt >&2
-          python3 - <<'PYEOF'
-          import json, os, sys
-          found = 0
-          for line in open("clippy-messages.json", encoding="utf-8", errors="replace"):
-              try:
-                  obj = json.loads(line)
-              except ValueError:
-                  continue
-              if obj.get("reason") != "compiler-message":
-                  continue
-              msg = obj.get("message", {})
-              level = msg.get("level", "")
-              if level not in {"warning", "error"}:
-                  continue
-              found += 1
-              code = (msg.get("code") or {}).get("code", "rustc")
-              text = (msg.get("message") or "").splitlines()[0]
-              spans = msg.get("spans") or []
-              loc = ""
-              if spans:
-                  s = next((x for x in spans if x.get("is_primary")), spans[0])
-                  line_no = s.get("line_start") or s.get("line") or 1
-                  col_no = s.get("column_start") or s.get("column") or 1
-                  fname = s["file_name"]
-                  cwd = os.getcwd()
-                  if fname.startswith(cwd + os.sep):
-                      fname = os.path.relpath(fname, cwd)
-                  loc = f" {fname}:{line_no}:{col_no}:"
-              print(f"::{level}::{code}{loc} {text}", flush=True)
-          print(f"::error::clippy-diagnostic: {found} warning/error message(s), clippy output parsed", flush=True)
-          sys.exit(1 if found else 0)
-          PYEOF
-          ann_status=$?
-          if [ "$clippy_status" -ne 0 ] || [ "$ann_status" -ne 0 ]; then
-            exit 1
-          fi
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Tests
         run: cargo test --workspace --locked

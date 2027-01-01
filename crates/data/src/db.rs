@@ -285,11 +285,12 @@ impl Database {
     }
 
     pub fn load_settings(&self) -> Result<Settings> {
-        Ok(self.kv_get::<Settings>("settings")?.unwrap_or_else(|| {
-            let mut s = Settings::default();
-            s.lang = detect_lang();
-            s
-        }))
+        Ok(self
+            .kv_get::<Settings>("settings")?
+            .unwrap_or_else(|| Settings {
+                lang: detect_lang(),
+                ..Default::default()
+            }))
     }
 
     pub fn clear_history(&self) -> Result<()> {

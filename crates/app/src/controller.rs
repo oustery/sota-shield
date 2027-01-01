@@ -384,7 +384,7 @@ impl Controller {
                     let episode = match &evaluation.episode_event {
                         EpisodeEvent::Ended(finished) => {
                             let _ = guard.db.record_episode(finished);
-                            Some(finished.clone())
+                            Some((**finished).clone())
                         }
                         _ => None,
                     };
