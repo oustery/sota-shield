@@ -130,6 +130,29 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
+      # TEMP-DIAGNOSTIC: dump Android SDK layout, remove after fix.
+      - name: Debug SDK layout
+        run: |
+          python3 - <<'PYEOF'
+          import os, shutil, subprocess
+          keys = ["ANDROID_HOME", "ANDROID_SDK_ROOT", "ANDROID_NDK_HOME", "ANDROID_PLATFORM", "JAVA_HOME"]
+          out = [f"{k}={os.environ.get(k, '<unset>')}" for k in keys]
+          out.append(f"sdkmanager={shutil.which('sdkmanager')}")
+          roots = []
+          for k in ["ANDROID_HOME", "ANDROID_SDK_ROOT"]:
+              v = os.environ.get(k)
+              if v and v not in roots:
+                  roots.append(v)
+          roots += ["/usr/local/lib/android/sdk", os.path.expanduser("~/Android/Sdk"), os.path.expanduser("~/Library/Android/sdk")]
+          for root in roots:
+              for sub in ["platforms", "build-tools", "ndk", "cmdline-tools"]:
+                  p = os.path.join(root, sub)
+                  if os.path.isdir(p):
+                      out.append(f"ls {p}: {', '.join(sorted(os.listdir(p)))}")
+          text = "\n".join(out).replace("%", "%25").replace("\n", "%0A")
+          print(f"::error::sdk-debug: {text}", flush=True)
+          PYEOF
+
       # TEMP-DIAGNOSTIC: surface cargo-ndk errors as an annotation, remove after fix.
       - name: Build native libraries
         run: |
