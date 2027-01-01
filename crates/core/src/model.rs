@@ -269,14 +269,19 @@ impl GeoPoint {
     }
 
     pub fn accuracy_or_default(&self) -> f32 {
-        self.accuracy_m.filter(|v| v.is_finite() && *v >= 0.0).unwrap_or(500.0)
+        self.accuracy_m
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .unwrap_or(500.0)
     }
 
     pub fn is_fresh(&self, now_ms: i64, max_age_ms: i64) -> bool {
         if self.is_mock {
             return false;
         }
-        let age = self.age_ms.map(|v| v as i64).unwrap_or_else(|| now_ms.saturating_sub(self.ts_ms).max(0));
+        let age = self
+            .age_ms
+            .map(|v| v as i64)
+            .unwrap_or_else(|| now_ms.saturating_sub(self.ts_ms).max(0));
         age <= max_age_ms
     }
 
@@ -296,7 +301,9 @@ pub struct SimInfo {
 impl SimInfo {
     pub fn home_plmn(&self) -> Option<Plmn> {
         match (&self.mcc, &self.mnc) {
-            (Some(mcc), Some(mnc)) if !mcc.is_empty() && !mnc.is_empty() => Some(Plmn::new(mcc, mnc)),
+            (Some(mcc), Some(mnc)) if !mcc.is_empty() && !mnc.is_empty() => {
+                Some(Plmn::new(mcc, mnc))
+            }
             _ => None,
         }
     }
@@ -368,10 +375,13 @@ pub struct Observation {
 
 impl Observation {
     pub fn serving(&self) -> Option<&CellSample> {
-        self.cells
-            .iter()
-            .find(|c| c.registered)
-            .or_else(|| if self.cells.len() == 1 { self.cells.first() } else { None })
+        self.cells.iter().find(|c| c.registered).or_else(|| {
+            if self.cells.len() == 1 {
+                self.cells.first()
+            } else {
+                None
+            }
+        })
     }
 
     pub fn strongest(&self) -> Option<&CellSample> {

@@ -1,5 +1,5 @@
-use sota_core::i18n::Lang;
 use serde::{Deserialize, Serialize};
+use sota_core::i18n::Lang;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Settings {

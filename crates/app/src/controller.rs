@@ -1,4 +1,5 @@
 use crate::{AppWindow, CellItem, EpisodeItem, ReasonItem};
+use slint::{ComponentHandle, ModelRc, VecModel};
 use sota_core::cai::{CaiEngine, Evaluation, Zone};
 use sota_core::config::CaiConfig;
 use sota_core::episode::{EpisodeEvent, FinishedEpisode};
@@ -7,7 +8,6 @@ use sota_core::model::{CellSample, Observation, Rat};
 use sota_data::{Database, Settings};
 use sota_net::ExternalClient;
 use sota_platform::Platform;
-use slint::{ComponentHandle, ModelRc, VecModel};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -280,7 +280,8 @@ impl Controller {
         ui.on_export_data(move || {
             let weak = weak.clone();
             let guard = inner.lock().unwrap();
-            let json = sota_data::export::export_json(&guard.db, 24 * 30, guard.lang).unwrap_or_default();
+            let json =
+                sota_data::export::export_json(&guard.db, 24 * 30, guard.lang).unwrap_or_default();
             let path = guard
                 .platform
                 .data_dir()
@@ -362,127 +363,130 @@ impl Controller {
         let inner = self.inner.clone();
         let monitoring = self.monitoring.clone();
         let weak = ui.as_weak();
-        std::thread::spawn(move || loop {
-            std::thread::sleep(Duration::from_millis(500));
-            if !monitoring.load(Ordering::Relaxed) {
-                continue;
-            }
-            let (observation, evaluation, episode, lang, notification) = {
-                let mut guard = inner.lock().unwrap();
-                let Ok(Some(obs)) = guard.platform.snapshot() else {
+        std::thread::spawn(move || {
+            loop {
+                std::thread::sleep(Duration::from_millis(500));
+                if !monitoring.load(Ordering::Relaxed) {
                     continue;
-                };
-                let evaluation = guard.engine.evaluate(&obs);
-                let _ = guard.db.record_evaluation(&obs, &evaluation);
-                let _ = guard.db.observe_cells(&obs);
-                guard.history.push_back((evaluation.cai / 100.0) as f32);
-                while guard.history.len() > MAX_HISTORY {
-                    guard.history.pop_front();
                 }
-                let episode = match &evaluation.episode_event {
-                    EpisodeEvent::Ended(finished) => {
-                        let _ = guard.db.record_episode(finished);
-                        Some(finished.clone())
+                let (observation, evaluation, episode, lang, notification) = {
+                    let mut guard = inner.lock().unwrap();
+                    let Ok(Some(obs)) = guard.platform.snapshot() else {
+                        continue;
+                    };
+                    let evaluation = guard.engine.evaluate(&obs);
+                    let _ = guard.db.record_evaluation(&obs, &evaluation);
+                    let _ = guard.db.observe_cells(&obs);
+                    guard.history.push_back((evaluation.cai / 100.0) as f32);
+                    while guard.history.len() > MAX_HISTORY {
+                        guard.history.pop_front();
                     }
-                    _ => None,
+                    let episode = match &evaluation.episode_event {
+                        EpisodeEvent::Ended(finished) => {
+                            let _ = guard.db.record_episode(finished);
+                            Some(finished.clone())
+                        }
+                        _ => None,
+                    };
+                    let notification = if evaluation.should_notify {
+                        let reason = evaluation
+                            .top_reasons
+                            .first()
+                            .map(|e| i18n::feature_reason(e, guard.lang))
+                            .unwrap_or_default();
+                        Some((
+                            i18n::notify_title(evaluation.notify_level.unwrap_or(60), guard.lang),
+                            i18n::notify_body(evaluation.cai, &reason, guard.lang),
+                            evaluation.notify_level.unwrap_or(60),
+                        ))
+                    } else {
+                        None
+                    };
+                    guard.last_observation = Some(obs.clone());
+                    guard.last_evaluation = Some(evaluation.clone());
+                    (obs, evaluation, episode, guard.lang, notification)
                 };
-                let notification = if evaluation.should_notify {
-                    let reason = evaluation
-                        .top_reasons
-                        .first()
-                        .map(|e| i18n::feature_reason(e, guard.lang))
-                        .unwrap_or_default();
-                    Some((
-                        i18n::notify_title(evaluation.notify_level.unwrap_or(60), guard.lang),
-                        i18n::notify_body(evaluation.cai, &reason, guard.lang),
-                        evaluation.notify_level.unwrap_or(60),
-                    ))
-                } else {
-                    None
-                };
-                guard.last_observation = Some(obs.clone());
-                guard.last_evaluation = Some(evaluation.clone());
-                (obs, evaluation, episode, guard.lang, notification)
-            };
 
-            let cells = observation
-                .cells
-                .iter()
-                .map(|c| cell_item(c, lang))
-                .collect::<Vec<CellItem>>();
-            let reasons = evaluation
-                .top_reasons
-                .iter()
-                .map(|e| reason_item(e, lang))
-                .collect::<Vec<ReasonItem>>();
-            let (history, episodes) = {
-                let mut guard = inner.lock().unwrap();
-                if let Some(finished) = &episode {
-                    guard.episodes.insert(0, episode_item(finished, lang));
-                    guard.episodes.truncate(20);
+                let cells = observation
+                    .cells
+                    .iter()
+                    .map(|c| cell_item(c, lang))
+                    .collect::<Vec<CellItem>>();
+                let reasons = evaluation
+                    .top_reasons
+                    .iter()
+                    .map(|e| reason_item(e, lang))
+                    .collect::<Vec<ReasonItem>>();
+                let (history, episodes) = {
+                    let mut guard = inner.lock().unwrap();
+                    if let Some(finished) = &episode {
+                        guard.episodes.insert(0, episode_item(finished, lang));
+                        guard.episodes.truncate(20);
+                    }
+                    (
+                        guard.history.iter().copied().collect::<Vec<f32>>(),
+                        guard.episodes.clone(),
+                    )
+                };
+
+                if let Some((title, body, level)) = notification {
+                    let guard = inner.lock().unwrap();
+                    guard.platform.notify(&title, &body, level as u32);
                 }
-                (
-                    guard.history.iter().copied().collect::<Vec<f32>>(),
-                    guard.episodes.clone(),
-                )
-            };
 
-            if let Some((title, body, level)) = notification {
-                let guard = inner.lock().unwrap();
-                guard.platform.notify(&title, &body, level as u32);
+                let zone = evaluation.zone;
+                let banner = match &evaluation.episode_event {
+                    EpisodeEvent::Started => {
+                        format!("Начало эпизода аномалии: CAI {:.0}", evaluation.cai)
+                    }
+                    EpisodeEvent::Ended(finished) => format!(
+                        "Эпизод завершён: пик CAI {:.0}, длительность {}",
+                        finished.peak_cai,
+                        i18n::format_duration(finished.duration_ms, lang)
+                    ),
+                    _ => String::new(),
+                };
+                let episode_active = matches!(
+                    evaluation.episode_event,
+                    EpisodeEvent::Started | EpisodeEvent::Updated
+                );
+                let cai = evaluation.cai;
+                let confidence = evaluation.confidence;
+                let confidence_parts = evaluation.confidence_parts.clone();
+                let ts_ms = evaluation.ts_ms;
+
+                let _ = slint::invoke_from_event_loop({
+                    let weak = weak.clone();
+                    move || {
+                        let Some(ui) = weak.upgrade() else { return };
+                        ui.set_cai_label(format!("{cai:.0}").into());
+                        ui.set_confidence_label(format!("{:.0}%", confidence * 100.0).into());
+                        ui.set_lit_segments(((cai / 100.0) * 48.0).round().clamp(0.0, 48.0) as i32);
+                        ui.set_zone_label(i18n::zone_label(zone, lang).into());
+                        ui.set_zone_color(zone_color(zone));
+                        ui.set_zone_hint(i18n::zone_description(zone, lang).into());
+                        ui.set_serving_label(serving_label(&observation).into());
+                        ui.set_serving_meta(serving_meta(&observation).into());
+                        ui.set_signal_meta(signal_meta(&observation).into());
+                        ui.set_service_meta(service_meta(&observation, lang).into());
+                        ui.set_confidence_detail(
+                            i18n::confidence_explanation(&confidence_parts, confidence, lang)
+                                .into(),
+                        );
+                        ui.set_reasons(ModelRc::new(VecModel::from(reasons)));
+                        ui.set_cells(ModelRc::new(VecModel::from(cells)));
+                        ui.set_history(ModelRc::new(VecModel::from(history)));
+                        ui.set_episodes(ModelRc::new(VecModel::from(episodes)));
+                        ui.set_updated_label(
+                            i18n::format_relative(ts_ms, sota_data::db::now_ms(), lang).into(),
+                        );
+                        if !banner.is_empty() {
+                            ui.set_episode_banner(banner.into());
+                            ui.set_episode_active(episode_active);
+                        }
+                    }
+                });
             }
-
-            let zone = evaluation.zone;
-            let banner = match &evaluation.episode_event {
-                EpisodeEvent::Started => {
-                    format!("Начало эпизода аномалии: CAI {:.0}", evaluation.cai)
-                }
-                EpisodeEvent::Ended(finished) => format!(
-                    "Эпизод завершён: пик CAI {:.0}, длительность {}",
-                    finished.peak_cai,
-                    i18n::format_duration(finished.duration_ms, lang)
-                ),
-                _ => String::new(),
-            };
-            let episode_active = matches!(
-                evaluation.episode_event,
-                EpisodeEvent::Started | EpisodeEvent::Updated
-            );
-            let cai = evaluation.cai;
-            let confidence = evaluation.confidence;
-            let confidence_parts = evaluation.confidence_parts.clone();
-            let ts_ms = evaluation.ts_ms;
-
-            let _ = slint::invoke_from_event_loop({
-                let weak = weak.clone();
-                move || {
-                    let Some(ui) = weak.upgrade() else { return };
-                    ui.set_cai_label(format!("{cai:.0}").into());
-                    ui.set_confidence_label(format!("{:.0}%", confidence * 100.0).into());
-                    ui.set_lit_segments(((cai / 100.0) * 48.0).round().clamp(0.0, 48.0) as i32);
-                    ui.set_zone_label(i18n::zone_label(zone, lang).into());
-                    ui.set_zone_color(zone_color(zone));
-                    ui.set_zone_hint(i18n::zone_description(zone, lang).into());
-                    ui.set_serving_label(serving_label(&observation).into());
-                    ui.set_serving_meta(serving_meta(&observation).into());
-                    ui.set_signal_meta(signal_meta(&observation).into());
-                    ui.set_service_meta(service_meta(&observation, lang).into());
-                    ui.set_confidence_detail(
-                        i18n::confidence_explanation(&confidence_parts, confidence, lang).into(),
-                    );
-                    ui.set_reasons(ModelRc::new(VecModel::from(reasons)));
-                    ui.set_cells(ModelRc::new(VecModel::from(cells)));
-                    ui.set_history(ModelRc::new(VecModel::from(history)));
-                    ui.set_episodes(ModelRc::new(VecModel::from(episodes)));
-                    ui.set_updated_label(
-                        i18n::format_relative(ts_ms, sota_data::db::now_ms(), lang).into(),
-                    );
-                    if !banner.is_empty() {
-                        ui.set_episode_banner(banner.into());
-                        ui.set_episode_active(episode_active);
-                    }
-                }
-            });
         });
     }
 }
@@ -625,8 +629,12 @@ fn serving_meta(observation: &Observation) -> String {
     };
     format!(
         "PCI {} · ARFCN {} · оператор {}",
-        cell.pci.map(|p| p.to_string()).unwrap_or_else(|| "—".into()),
-        cell.arfcn.map(|a| a.to_string()).unwrap_or_else(|| "—".into()),
+        cell.pci
+            .map(|p| p.to_string())
+            .unwrap_or_else(|| "—".into()),
+        cell.arfcn
+            .map(|a| a.to_string())
+            .unwrap_or_else(|| "—".into()),
         cell.key.plmn.display()
     )
 }

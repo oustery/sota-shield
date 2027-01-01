@@ -1,10 +1,11 @@
 use crate::client::{CacheEntry, ExternalClient, NetError, Result, now_ms};
+use serde::{Deserialize, Serialize};
 use sota_core::features::KnownCell;
 use sota_core::model::{CellKey, Rat};
-use serde::{Deserialize, Serialize};
 
 pub const OPENCELLID_LICENSE: &str = "CC BY-SA 4.0";
-pub const OPENCELLID_ATTRIBUTION: &str = "OpenCelliD (CC BY-SA 4.0) — https://docs.opencellid.org/docs/attribution";
+pub const OPENCELLID_ATTRIBUTION: &str =
+    "OpenCelliD (CC BY-SA 4.0) — https://docs.opencellid.org/docs/attribution";
 const MAX_CREDITS_PER_DAY: u32 = 900;
 const POSITIVE_TTL_MS: i64 = 14 * 86_400_000;
 const NEGATIVE_TTL_MS: i64 = 86_400_000;
@@ -117,7 +118,11 @@ impl ExternalClient {
         } else {
             return Err(NetError::InvalidResponse);
         };
-        let ttl = if value.is_some() { POSITIVE_TTL_MS } else { NEGATIVE_TTL_MS };
+        let ttl = if value.is_some() {
+            POSITIVE_TTL_MS
+        } else {
+            NEGATIVE_TTL_MS
+        };
         let entry = CacheEntry {
             value: value.clone(),
             fetched_at_ms: now,

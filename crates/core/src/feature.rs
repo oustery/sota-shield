@@ -128,7 +128,13 @@ pub enum Category {
 }
 
 impl Category {
-    pub const ALL: [Category; 5] = [Category::Idn, Category::Sig, Category::Top, Category::Mob, Category::Ext];
+    pub const ALL: [Category; 5] = [
+        Category::Idn,
+        Category::Sig,
+        Category::Top,
+        Category::Mob,
+        Category::Ext,
+    ];
 
     pub fn code(self) -> &'static str {
         match self {
@@ -215,7 +221,10 @@ impl Evidence {
             a: a.clamp(-1.0, 1.0),
             q: q.clamp(0.0, 1.0),
             contribution: 0.0,
-            params: params.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(),
+            params: params
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.clone()))
+                .collect(),
         }
     }
 

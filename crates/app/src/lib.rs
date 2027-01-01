@@ -24,15 +24,14 @@ pub fn run(platform: Arc<dyn Platform>, db: Arc<Database>, net: Arc<ExternalClie
 fn android_main(app: slint::android::AndroidApp) {
     slint::android::init(app).expect("не удалось инициализировать Slint на Android");
     let (vm, activity) = (app.vm_as_ptr(), app.activity_as_ptr());
-    let platform: Arc<dyn Platform> = match unsafe {
-        sota_platform::android::AndroidPlatform::attach(vm, activity)
-    } {
-        Ok(platform) => Arc::new(platform),
-        Err(err) => {
-            tracing::error!("Android bridge: {err}");
-            return;
-        }
-    };
+    let platform: Arc<dyn Platform> =
+        match unsafe { sota_platform::android::AndroidPlatform::attach(vm, activity) } {
+            Ok(platform) => Arc::new(platform),
+            Err(err) => {
+                tracing::error!("Android bridge: {err}");
+                return;
+            }
+        };
     let data_dir = platform.data_dir();
     let _ = std::fs::create_dir_all(&data_dir);
     let db = match Database::open(&data_dir.join("sota-shield.db")) {

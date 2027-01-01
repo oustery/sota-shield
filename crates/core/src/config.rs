@@ -249,7 +249,10 @@ impl CaiConfig {
     /// Validate that category and per-category feature weights sum to 1.
     pub fn validate(&self) -> Result<(), String> {
         if (self.category_weights.sum() - 1.0).abs() > 1e-6 {
-            return Err(format!("category weights sum to {}", self.category_weights.sum()));
+            return Err(format!(
+                "category weights sum to {}",
+                self.category_weights.sum()
+            ));
         }
         for category in Category::ALL {
             let sum: f64 = FeatureCode::ALL
@@ -283,7 +286,15 @@ mod tests {
     #[test]
     fn calibration_reference_points() {
         let cfg = CaiConfig::default();
-        for (e, expected) in [(0.0, 18.0), (0.1, 27.0), (0.2, 38.0), (0.3, 50.0), (0.5, 73.0), (0.7, 88.0), (1.0, 97.0)] {
+        for (e, expected) in [
+            (0.0, 18.0),
+            (0.1, 27.0),
+            (0.2, 38.0),
+            (0.3, 50.0),
+            (0.5, 73.0),
+            (0.7, 88.0),
+            (1.0, 97.0),
+        ] {
             let cai = 100.0 / (1.0 + (-(cfg.beta0 + cfg.lambda * e)).exp());
             assert!((cai - expected).abs() < 1.5, "E={e}: {cai} vs {expected}");
         }

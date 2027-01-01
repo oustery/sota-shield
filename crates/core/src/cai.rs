@@ -1,6 +1,6 @@
 use crate::baseline::BaselineStore;
-use crate::config::CaiConfig;
 use crate::confidence::{ConfidenceInputs, ConfidenceParts, compute, has_critical_missing_fields};
+use crate::config::CaiConfig;
 use crate::episode::{ActiveEpisode, EpisodeEvent};
 use crate::feature::{Category, CategoryContributions, Evidence};
 use crate::features::{ExternalContext, FeatureContext, top_reasons};
@@ -90,7 +90,11 @@ pub struct Evaluation {
 
 impl Evaluation {
     pub fn weighted_sum_e(&self) -> f64 {
-        self.categories.idn + self.categories.sig + self.categories.top + self.categories.mob + self.categories.ext
+        self.categories.idn
+            + self.categories.sig
+            + self.categories.top
+            + self.categories.mob
+            + self.categories.ext
     }
 
     pub fn active_evidences(&self) -> Vec<&Evidence> {
@@ -174,7 +178,9 @@ impl CaiEngine {
 
     fn update_window(&mut self, ts_ms: i64) {
         match self.last_obs_ms {
-            Some(prev) if ts_ms.saturating_sub(prev) <= self.config.window_gap_ms && ts_ms >= prev => {
+            Some(prev)
+                if ts_ms.saturating_sub(prev) <= self.config.window_gap_ms && ts_ms >= prev =>
+            {
                 self.window_samples = self.window_samples.saturating_add(1);
                 self.window_duration_ms = ts_ms - self.window_start_ms.unwrap_or(ts_ms);
             }
@@ -317,7 +323,10 @@ impl CaiEngine {
                 missing.push(format!("категорий < {}", cfg.critical_min_categories));
             }
             if confidence < cfg.critical_min_confidence {
-                missing.push(format!("уверенность < {:.0}%", cfg.critical_min_confidence * 100.0));
+                missing.push(format!(
+                    "уверенность < {:.0}%",
+                    cfg.critical_min_confidence * 100.0
+                ));
             }
             if self.window_samples < cfg.critical_min_samples {
                 missing.push(format!("сэмплов < {}", cfg.critical_min_samples));
@@ -390,7 +399,11 @@ impl CaiEngine {
             && cai >= cfg.notify_threshold
             && let Some(episode) = self.active_episode.as_mut()
         {
-            let level: u8 = if cai >= cfg.critical_notify_level { 80 } else { 60 };
+            let level: u8 = if cai >= cfg.critical_notify_level {
+                80
+            } else {
+                60
+            };
             if level > episode.notified_level {
                 let cooldown_ok = episode
                     .last_notify_ms

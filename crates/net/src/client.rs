@@ -1,5 +1,5 @@
-use sota_data::Database;
 use serde::{Serialize, de::DeserializeOwned};
+use sota_data::Database;
 use std::sync::Arc;
 use std::time::Duration;
 use thiserror::Error;
@@ -78,7 +78,8 @@ impl ExternalClient {
     }
 
     pub fn set_offline(&self, offline: bool) {
-        self.offline.store(offline, std::sync::atomic::Ordering::Relaxed);
+        self.offline
+            .store(offline, std::sync::atomic::Ordering::Relaxed);
     }
 
     pub fn is_offline(&self) -> bool {
@@ -113,9 +114,15 @@ impl ExternalClient {
         let mut usage: UsageDay = self
             .db
             .kv_get("net:usage:today")?
-            .unwrap_or_else(|| UsageDay { day: day.clone(), counts: Default::default() });
+            .unwrap_or_else(|| UsageDay {
+                day: day.clone(),
+                counts: Default::default(),
+            });
         if usage.day != day {
-            usage = UsageDay { day, counts: Default::default() };
+            usage = UsageDay {
+                day,
+                counts: Default::default(),
+            };
             self.db.kv_set("net:usage:today", &usage)?;
         }
         Ok(usage)
@@ -160,10 +167,16 @@ mod tests {
         let db = Arc::new(Database::open_in_memory().unwrap());
         let client = ExternalClient::new(db).unwrap();
         client.set_offline(true);
-        assert!(matches!(client.throttle("opencellid", 1000).await, Err(NetError::Offline)));
+        assert!(matches!(
+            client.throttle("opencellid", 1000).await,
+            Err(NetError::Offline)
+        ));
         client.set_offline(false);
         assert!(client.throttle("opencellid", 1000).await.is_ok());
-        assert!(matches!(client.throttle("opencellid", 1000).await, Err(NetError::RateLimited)));
+        assert!(matches!(
+            client.throttle("opencellid", 1000).await,
+            Err(NetError::RateLimited)
+        ));
         let entry = CacheEntry {
             value: Some("cached".to_string()),
             fetched_at_ms: now_ms(),
@@ -173,6 +186,9 @@ mod tests {
         let loaded: Option<CacheEntry<String>> = client.cache_get("unit").unwrap();
         assert_eq!(loaded.unwrap().value.as_deref(), Some("cached"));
         assert!(client.consume_credit("opencellid", 1).is_ok());
-        assert!(matches!(client.consume_credit("opencellid", 1), Err(NetError::RateLimited)));
+        assert!(matches!(
+            client.consume_credit("opencellid", 1),
+            Err(NetError::RateLimited)
+        ));
     }
 }

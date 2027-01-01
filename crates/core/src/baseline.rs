@@ -58,7 +58,11 @@ pub fn median_of(values: impl IntoIterator<Item = f64>) -> Option<f64> {
 pub fn cell_id(key: &CellKey) -> String {
     format!(
         "{}:{}:{}:{:?}:{}",
-        key.plmn.mcc, key.plmn.mnc, key.rat.as_str(), key.area, key.ci
+        key.plmn.mcc,
+        key.plmn.mnc,
+        key.rat.as_str(),
+        key.area,
+        key.ci
     )
 }
 
@@ -93,11 +97,15 @@ pub struct AreaBaseline {
 
 impl AreaBaseline {
     pub fn is_ready(&self, cfg: &CaiConfig) -> bool {
-        self.samples >= cfg.baseline_min_samples && self.rsrp.len() >= cfg.baseline_min_samples as usize
+        self.samples >= cfg.baseline_min_samples
+            && self.rsrp.len() >= cfg.baseline_min_samples as usize
     }
 
     pub fn expected_neighbors(&self, min_count: u32) -> usize {
-        self.neighbor_counts.values().filter(|v| **v >= min_count).count()
+        self.neighbor_counts
+            .values()
+            .filter(|v| **v >= min_count)
+            .count()
     }
 }
 
@@ -114,13 +122,23 @@ impl BaselineStore {
         }
         let lat_i = (geo.lat / grid_deg).floor() as i64;
         let lon_i = (geo.lon / grid_deg).floor() as i64;
-        Some(format!("{}:{}:{}:{lat_i}:{lon_i}", plmn.mcc, plmn.mnc, rat.as_str()))
+        Some(format!(
+            "{}:{}:{}:{lat_i}:{lon_i}",
+            plmn.mcc,
+            plmn.mnc,
+            rat.as_str()
+        ))
     }
 
     pub fn area_for(&self, obs: &Observation, cfg: &CaiConfig) -> Option<&AreaBaseline> {
         let geo = obs.geo.as_ref()?;
         let serving = obs.serving()?;
-        let key = Self::area_key(geo, &serving.key.plmn, serving.key.rat, cfg.baseline_grid_deg)?;
+        let key = Self::area_key(
+            geo,
+            &serving.key.plmn,
+            serving.key.rat,
+            cfg.baseline_grid_deg,
+        )?;
         self.areas.get(&key)
     }
 
@@ -133,15 +151,23 @@ impl BaselineStore {
         let serving = obs.serving().cloned();
 
         if let (Some(geo), Some(serving)) = (&obs.geo, &serving)
-            && let Some(area_key) = Self::area_key(geo, &serving.key.plmn, serving.key.rat, cfg.baseline_grid_deg)
+            && let Some(area_key) = Self::area_key(
+                geo,
+                &serving.key.plmn,
+                serving.key.rat,
+                cfg.baseline_grid_deg,
+            )
         {
-            let area = self.areas.entry(area_key.clone()).or_insert_with(|| AreaBaseline {
-                area_key,
-                plmn: serving.key.plmn.clone(),
-                rat: serving.key.rat,
-                first_seen_ms: ts,
-                ..Default::default()
-            });
+            let area = self
+                .areas
+                .entry(area_key.clone())
+                .or_insert_with(|| AreaBaseline {
+                    area_key,
+                    plmn: serving.key.plmn.clone(),
+                    rat: serving.key.rat,
+                    first_seen_ms: ts,
+                    ..Default::default()
+                });
             if area.first_seen_ms == 0 {
                 area.first_seen_ms = ts;
             }
@@ -208,7 +234,11 @@ impl BaselineStore {
         if self.areas.len() <= max_areas {
             return;
         }
-        let mut keys: Vec<(String, i64)> = self.areas.iter().map(|(k, v)| (k.clone(), v.last_updated_ms)).collect();
+        let mut keys: Vec<(String, i64)> = self
+            .areas
+            .iter()
+            .map(|(k, v)| (k.clone(), v.last_updated_ms))
+            .collect();
         keys.sort_by_key(|(_, ts)| *ts);
         let remove = self.areas.len() - max_areas;
         for (key, _) in keys.into_iter().take(remove) {
@@ -257,6 +287,9 @@ mod tests {
         let c = BaselineStore::area_key(&g2, &Plmn::new("250", "02"), Rat::Lte, 0.002).unwrap();
         assert_eq!(a, b);
         assert_ne!(a, c);
-        assert!(BaselineStore::area_key(&geo(0.0, 0.0), &Plmn::new("250", "01"), Rat::Lte, 0.002).is_none());
+        assert!(
+            BaselineStore::area_key(&geo(0.0, 0.0), &Plmn::new("250", "01"), Rat::Lte, 0.002)
+                .is_none()
+        );
     }
 }

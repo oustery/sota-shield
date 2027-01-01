@@ -54,7 +54,9 @@ fn opt_i(v: Option<i32>) -> String {
 }
 
 fn opt_f32(v: Option<f32>) -> String {
-    v.filter(|x| x.is_finite()).map(|x| f1(x as f64)).unwrap_or_else(|| "—".to_string())
+    v.filter(|x| x.is_finite())
+        .map(|x| f1(x as f64))
+        .unwrap_or_else(|| "—".to_string())
 }
 
 fn geo_distance_m(a: &Observation, b: &Observation) -> Option<f64> {
@@ -138,7 +140,11 @@ fn a1(obs: &Observation, cfg: &CaiConfig) -> Evidence {
             cfg,
             code,
             if anomalous { 1.0 } else { 0.0 },
-            if serving.key.plmn.is_complete() { 1.0 } else { 0.0 },
+            if serving.key.plmn.is_complete() {
+                1.0
+            } else {
+                0.0
+            },
             &[
                 ("serving", serving.key.plmn.display()),
                 ("home", home.display()),
@@ -181,7 +187,11 @@ fn a2(obs: &Observation, cfg: &CaiConfig) -> Evidence {
         code,
         if invalid { 1.0 } else { 0.0 },
         1.0,
-        &[("plmn", plmn.display()), ("mcc", plmn.mcc.clone()), ("mnc", plmn.mnc.clone())],
+        &[
+            ("plmn", plmn.display()),
+            ("mcc", plmn.mcc.clone()),
+            ("mnc", plmn.mnc.clone()),
+        ],
     )
 }
 
@@ -191,11 +201,17 @@ fn a3(obs: &Observation, cfg: &CaiConfig) -> Evidence {
     let with_ci: Vec<&&CellSample> = strong.iter().filter(|c| c.key.ci > 0).collect();
     let available = with_ci.iter().filter(|c| c.pci.is_some()).count() >= 2
         || with_ci.len() >= 2
-        || strong.iter().filter(|c| c.pci.is_some() && c.arfcn.is_some()).count() >= 2;
+        || strong
+            .iter()
+            .filter(|c| c.pci.is_some() && c.arfcn.is_some())
+            .count()
+            >= 2;
     let q = if available { 1.0 } else { 0.0 };
 
-    let mut by_ci: HashMap<(Rat, crate::model::Plmn, Option<u32>, u64), HashSet<(Option<u32>, Option<u32>)>> =
-        HashMap::new();
+    let mut by_ci: HashMap<
+        (Rat, crate::model::Plmn, Option<u32>, u64),
+        HashSet<(Option<u32>, Option<u32>)>,
+    > = HashMap::new();
     for cell in &with_ci {
         let key = (
             cell.key.rat,
@@ -214,7 +230,15 @@ fn a3(obs: &Observation, cfg: &CaiConfig) -> Evidence {
                 q,
                 &[
                     ("kind", "ci".into()),
-                    ("detail", format!("{} {} CI {} встречается с разными PCI/ARFCN", plmn.display(), area.map(|a| a.to_string()).unwrap_or_default(), ci)),
+                    (
+                        "detail",
+                        format!(
+                            "{} {} CI {} встречается с разными PCI/ARFCN",
+                            plmn.display(),
+                            area.map(|a| a.to_string()).unwrap_or_default(),
+                            ci
+                        ),
+                    ),
                 ],
             );
         }
@@ -225,7 +249,10 @@ fn a3(obs: &Observation, cfg: &CaiConfig) -> Evidence {
         if cell.key.ci > 0
             && let (Some(pci), Some(arfcn)) = (cell.pci, cell.arfcn)
         {
-            by_pci.entry((cell.key.rat, Some(arfcn), pci)).or_default().insert(cell.key.ci);
+            by_pci
+                .entry((cell.key.rat, Some(arfcn), pci))
+                .or_default()
+                .insert(cell.key.ci);
         }
     }
     for ((_rat, arfcn, pci), cis) in &by_pci {
@@ -240,7 +267,14 @@ fn a3(obs: &Observation, cfg: &CaiConfig) -> Evidence {
                     ("pci", pci.to_string()),
                     ("arfcn", arfcn.map(|a| a.to_string()).unwrap_or_default()),
                     ("count", cis.len().to_string()),
-                    ("detail", format!("PCI {pci} на ARFCN {} у {} сот", arfcn.map(|a| a.to_string()).unwrap_or_default(), cis.len())),
+                    (
+                        "detail",
+                        format!(
+                            "PCI {pci} на ARFCN {} у {} сот",
+                            arfcn.map(|a| a.to_string()).unwrap_or_default(),
+                            cis.len()
+                        ),
+                    ),
                 ],
             );
         }
@@ -327,7 +361,13 @@ fn a5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     if changes == 0 {
         return ev(cfg, code, 0.0, 0.8, &[]);
     }
-    let movement = match (areas.first().and_then(|(_, _, o)| *o).and_then(|o| geo_distance_m(obs, o)), obs.geo.as_ref()) {
+    let movement = match (
+        areas
+            .first()
+            .and_then(|(_, _, o)| *o)
+            .and_then(|o| geo_distance_m(obs, o)),
+        obs.geo.as_ref(),
+    ) {
         (Some(d), _) => Some(d),
         _ => None,
     };
@@ -346,7 +386,12 @@ fn a5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
             ("from", from_area.to_string()),
             ("to", current_area.to_string()),
             ("changes", changes.to_string()),
-            ("distance", movement.map(|d| format!("{d:.0}")).unwrap_or_else(|| "—".into())),
+            (
+                "distance",
+                movement
+                    .map(|d| format!("{d:.0}"))
+                    .unwrap_or_else(|| "—".into()),
+            ),
         ],
     )
 }
@@ -378,7 +423,9 @@ fn b1(obs: &Observation, cfg: &CaiConfig) -> Evidence {
     let bad_quality = rsrq.map(|v| v as f64 <= cfg.rsrq_bad_dbm).unwrap_or(false)
         || sinr.map(|v| v as f64 <= cfg.sinr_bad_db).unwrap_or(false);
     let conflict = (rsrp >= cfg.very_strong_rsrp_dbm && bad_quality)
-        || (rsrp >= -75 && (rsrq.map(|v| v as f64 <= -12.0).unwrap_or(false) || sinr.map(|v| v < 3.0).unwrap_or(false)));
+        || (rsrp >= -75
+            && (rsrq.map(|v| v as f64 <= -12.0).unwrap_or(false)
+                || sinr.map(|v| v < 3.0).unwrap_or(false)));
     ev(
         cfg,
         code,
@@ -401,7 +448,8 @@ fn b2(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     let Some(area) = ctx.area else {
         return ev(cfg, code, 0.0, 0.0, &[]);
     };
-    if !area.is_ready(cfg) || serving.signal.rsrp.is_none() || !serving.signal.has_quality_metric() {
+    if !area.is_ready(cfg) || serving.signal.rsrp.is_none() || !serving.signal.has_quality_metric()
+    {
         return ev(cfg, code, 0.0, 0.0, &[]);
     }
     let cur_rsrp = serving.signal.rsrp.unwrap() as f64;
@@ -482,7 +530,11 @@ fn b3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     let expected = 30.0 - fspl;
     let excess = rsrp as f64 - (expected + 25.0);
     let q = if acc <= 100.0 { 0.8 } else { 0.4 };
-    let a = if excess > 0.0 { (excess / 20.0).clamp(0.0, 1.0) } else { 0.0 };
+    let a = if excess > 0.0 {
+        (excess / 20.0).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     ev(
         cfg,
         code,
@@ -532,7 +584,11 @@ fn b4(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         code,
         a,
         q,
-        &[("d_ta", format!("{d_ta:.0}")), ("d_geo", format!("{d_geo:.0}")), ("diff", format!("{diff:.0}"))],
+        &[
+            ("d_ta", format!("{d_ta:.0}")),
+            ("d_geo", format!("{d_geo:.0}")),
+            ("diff", format!("{diff:.0}")),
+        ],
     )
 }
 
@@ -543,11 +599,11 @@ fn b5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         return ev(cfg, code, 0.0, 0.0, &[]);
     };
     let ts = obs.ts_utc_ms;
-    let previous = ctx
-        .recent
-        .iter()
-        .rev()
-        .find(|o| o.serving().map(|s| s.key == serving.key).unwrap_or(false) && ts - o.ts_utc_ms <= 30_000 && ts - o.ts_utc_ms >= 500);
+    let previous = ctx.recent.iter().rev().find(|o| {
+        o.serving().map(|s| s.key == serving.key).unwrap_or(false)
+            && ts - o.ts_utc_ms <= 30_000
+            && ts - o.ts_utc_ms >= 500
+    });
     let Some(previous) = previous else {
         return ev(cfg, code, 0.0, 0.0, &[]);
     };
@@ -563,19 +619,31 @@ fn b5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         (
             "RSRP",
             serving.signal.rsrp.map(|v| v as f64).unwrap_or(f64::NAN),
-            prev_serving.signal.rsrp.map(|v| v as f64).unwrap_or(f64::NAN),
+            prev_serving
+                .signal
+                .rsrp
+                .map(|v| v as f64)
+                .unwrap_or(f64::NAN),
             cfg.local_jump_rsrp_db,
         ),
         (
             "RSRQ",
             serving.signal.rsrq.map(|v| v as f64).unwrap_or(f64::NAN),
-            prev_serving.signal.rsrq.map(|v| v as f64).unwrap_or(f64::NAN),
+            prev_serving
+                .signal
+                .rsrq
+                .map(|v| v as f64)
+                .unwrap_or(f64::NAN),
             cfg.local_jump_rsrq_db,
         ),
         (
             "SINR",
             serving.signal.sinr.map(|v| v as f64).unwrap_or(f64::NAN),
-            prev_serving.signal.sinr.map(|v| v as f64).unwrap_or(f64::NAN),
+            prev_serving
+                .signal
+                .sinr
+                .map(|v| v as f64)
+                .unwrap_or(f64::NAN),
             cfg.local_jump_sinr_db,
         ),
     ];
@@ -612,7 +680,9 @@ fn b5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
             "RSRQ" => o.serving().and_then(|s| s.signal.rsrq).map(|v| v as f64),
             _ => o.serving().and_then(|s| s.signal.sinr).map(|v| v as f64),
         };
-        old_val.map(|v| (v - cur).abs() >= 0.6 * delta && (v - prev).abs() >= 0.8 * delta).unwrap_or(false)
+        old_val
+            .map(|v| (v - cur).abs() >= 0.6 * delta && (v - prev).abs() >= 0.8 * delta)
+            .unwrap_or(false)
     });
     let a = if confirmed { 0.8 } else { 0.3 };
     ev(
@@ -624,7 +694,14 @@ fn b5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
             ("metric", metric.to_string()),
             ("from", f1(prev)),
             ("to", f1(cur)),
-            ("confirmed", if confirmed { "да".into() } else { "нет".into() }),
+            (
+                "confirmed",
+                if confirmed {
+                    "да".into()
+                } else {
+                    "нет".into()
+                },
+            ),
         ],
     )
 }
@@ -647,10 +724,18 @@ fn c1(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         return ev(cfg, code, 0.0, 0.8, &[]);
     }
     let current = neighbor_pcis(obs);
-    let common = area.neighbor_counts.keys().filter(|pci| current.contains(pci)).count();
+    let common = area
+        .neighbor_counts
+        .keys()
+        .filter(|pci| current.contains(pci))
+        .count();
     let lost = expected.saturating_sub(common);
     let fraction = lost as f64 / expected as f64;
-    let a = if fraction >= 0.5 { fraction.clamp(0.0, 1.0) } else { 0.0 };
+    let a = if fraction >= 0.5 {
+        fraction.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     ev(
         cfg,
         code,
@@ -688,7 +773,9 @@ fn c2(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         if last_ts - old.ts_utc_ms > 15_000 {
             break;
         }
-        let Some(old_serving) = old.serving() else { break };
+        let Some(old_serving) = old.serving() else {
+            break;
+        };
         if old_serving.key != serving.key
             || !old_serving.is_strong(cfg.watchdog_rsrp_dbm, cfg.strong_rssi_dbm)
             || !old.neighbors().is_empty()
@@ -718,14 +805,21 @@ fn c3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     let code = FeatureCode::C3;
     let cfg = ctx.cfg;
     let strong = obs.strong_cells(cfg.strong_rsrp_dbm, cfg.strong_rssi_dbm);
-    let capable = strong.iter().filter(|c| c.pci.is_some() && c.arfcn.is_some() && c.key.ci > 0).count() >= 2;
+    let capable = strong
+        .iter()
+        .filter(|c| c.pci.is_some() && c.arfcn.is_some() && c.key.ci > 0)
+        .count()
+        >= 2;
 
     let mut by_pci_arfcn: HashMap<(Rat, u32, u32), HashSet<u64>> = HashMap::new();
     for cell in &strong {
         if let (Some(pci), Some(arfcn)) = (cell.pci, cell.arfcn)
             && cell.key.ci > 0
         {
-            by_pci_arfcn.entry((cell.key.rat, arfcn, pci)).or_default().insert(cell.key.ci);
+            by_pci_arfcn
+                .entry((cell.key.rat, arfcn, pci))
+                .or_default()
+                .insert(cell.key.ci);
         }
     }
     for ((_rat, arfcn, pci), cis) in &by_pci_arfcn {
@@ -740,7 +834,10 @@ fn c3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
                     ("pci", pci.to_string()),
                     ("arfcn", arfcn.to_string()),
                     ("count", cis.len().to_string()),
-                    ("detail", format!("PCI {pci} на ARFCN {arfcn} у {} сот", cis.len())),
+                    (
+                        "detail",
+                        format!("PCI {pci} на ARFCN {arfcn} у {} сот", cis.len()),
+                    ),
                 ],
             );
         }
@@ -748,15 +845,25 @@ fn c3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
 
     // Same PCI/ARFCN with a different ECI while the signal stays continuous.
     if let Some(serving) = obs.serving()
-        && let (Some(pci), Some(arfcn), Some(rsrp)) = (serving.pci, serving.arfcn, serving.signal.rsrp)
+        && let (Some(pci), Some(arfcn), Some(rsrp)) =
+            (serving.pci, serving.arfcn, serving.signal.rsrp)
     {
-        for old in ctx.recent.iter().rev().filter(|o| obs.ts_utc_ms - o.ts_utc_ms <= 30_000) {
+        for old in ctx
+            .recent
+            .iter()
+            .rev()
+            .filter(|o| obs.ts_utc_ms - o.ts_utc_ms <= 30_000)
+        {
             if let Some(old_serving) = old.serving()
                 && old_serving.key.ci != serving.key.ci
                 && old_serving.pci == Some(pci)
                 && old_serving.arfcn == Some(arfcn)
                 && old_serving.key.rat == serving.key.rat
-                && old_serving.signal.rsrp.map(|v| (v - rsrp).abs() <= 6).unwrap_or(false)
+                && old_serving
+                    .signal
+                    .rsrp
+                    .map(|v| (v - rsrp).abs() <= 6)
+                    .unwrap_or(false)
             {
                 return ev(
                     cfg,
@@ -768,7 +875,13 @@ fn c3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
                         ("pci", pci.to_string()),
                         ("arfcn", arfcn.to_string()),
                         ("count", "2".into()),
-                        ("detail", format!("PCI {pci}/ARFCN {arfcn}: CI {} → {}", old_serving.key.ci, serving.key.ci)),
+                        (
+                            "detail",
+                            format!(
+                                "PCI {pci}/ARFCN {arfcn}: CI {} → {}",
+                                old_serving.key.ci, serving.key.ci
+                            ),
+                        ),
                     ],
                 );
             }
@@ -783,7 +896,11 @@ fn c4(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     let Some(area) = ctx.area else {
         return ev(cfg, code, 0.0, 0.0, &[]);
     };
-    if !ctx.neighbor_capable || !area.is_ready(cfg) || !obs.neighbors().is_empty() || !serving_strong(obs, cfg) {
+    if !ctx.neighbor_capable
+        || !area.is_ready(cfg)
+        || !obs.neighbors().is_empty()
+        || !serving_strong(obs, cfg)
+    {
         return ev(cfg, code, 0.0, 0.0, &[]);
     }
     let baseline_neighbors = area.neighbors.median().unwrap_or(0.0);
@@ -863,7 +980,11 @@ fn c5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
 // D. Mobility and service dynamics (MOB)
 // ---------------------------------------------------------------------------
 
-fn serving_sequence(obs: &Observation, recent: &VecDeque<Observation>, window_ms: i64) -> Vec<(i64, CellKey)> {
+fn serving_sequence(
+    obs: &Observation,
+    recent: &VecDeque<Observation>,
+    window_ms: i64,
+) -> Vec<(i64, CellKey)> {
     let ts = obs.ts_utc_ms;
     let mut seq: Vec<(i64, CellKey)> = recent
         .iter()
@@ -876,13 +997,19 @@ fn serving_sequence(obs: &Observation, recent: &VecDeque<Observation>, window_ms
     seq
 }
 
-fn movement_in_window(obs: &Observation, recent: &VecDeque<Observation>, window_ms: i64) -> Option<f64> {
+fn movement_in_window(
+    obs: &Observation,
+    recent: &VecDeque<Observation>,
+    window_ms: i64,
+) -> Option<f64> {
     let ts = obs.ts_utc_ms;
     recent
         .iter()
         .filter(|o| ts - o.ts_utc_ms <= window_ms)
         .filter_map(|o| geo_distance_m(obs, o))
-        .fold(None, |acc: Option<f64>, d| Some(acc.map(|a| a.max(d)).unwrap_or(d)))
+        .fold(None, |acc: Option<f64>, d| {
+            Some(acc.map(|a| a.max(d)).unwrap_or(d))
+        })
 }
 
 fn d1(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
@@ -973,7 +1100,11 @@ fn d3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         .recent
         .iter()
         .filter(|o| ts - o.ts_utc_ms <= 60_000)
-        .filter_map(|o| o.serving().filter(|s| s.key.rat == serving.key.rat && s.key.plmn == serving.key.plmn).map(|s| s.key.area))
+        .filter_map(|o| {
+            o.serving()
+                .filter(|s| s.key.rat == serving.key.rat && s.key.plmn == serving.key.plmn)
+                .map(|s| s.key.area)
+        })
         .collect();
     seq.push(serving.key.area);
     if seq.len() < 3 {
@@ -983,7 +1114,9 @@ fn d3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         .windows(2)
         .filter(|w| w[0].is_some() && w[1].is_some() && w[0] != w[1])
         .count() as u32;
-    let moved_far = movement_in_window(obs, ctx.recent, 60_000).map(|d| d > 500.0).unwrap_or(false);
+    let moved_far = movement_in_window(obs, ctx.recent, 60_000)
+        .map(|d| d > 500.0)
+        .unwrap_or(false);
     let q = if obs.geo.is_some() { 0.8 } else { 0.4 };
     let a = if changes >= 3 && !moved_far {
         ((changes as f64 - 1.0) / 3.0).clamp(0.4, 0.9)
@@ -1059,7 +1192,9 @@ fn d5(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     let switches = seq.windows(2).filter(|w| w[0].1 != w[1].1).count() as u32;
     let speed = obs.geo.as_ref().and_then(|g| g.speed_mps).unwrap_or(0.0) as f64;
     let expected = ((speed * 60.0) / 500.0).floor().max(1.0);
-    let moved_far = movement_in_window(obs, ctx.recent, 60_000).map(|d| d > 300.0).unwrap_or(false);
+    let moved_far = movement_in_window(obs, ctx.recent, 60_000)
+        .map(|d| d > 300.0)
+        .unwrap_or(false);
     let q = if obs.geo.is_some() { 0.8 } else { 0.4 };
     let a = if switches as f64 >= expected + 4.0 && !moved_far {
         0.5
@@ -1100,7 +1235,10 @@ fn e1(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         code,
         if known { 0.0 } else { 0.6 },
         1.0,
-        &[("count", external.area_known_count.to_string()), ("cell", serving.key.display())],
+        &[
+            ("count", external.area_known_count.to_string()),
+            ("cell", serving.key.display()),
+        ],
     )
 }
 
@@ -1116,14 +1254,12 @@ fn e2(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
     }
     let unknown_operator = external.area_operator_known == Some(false);
     let roaming = obs.sim.roaming.unwrap_or(false);
-    let a = if unknown_operator && !roaming { 0.4 } else { 0.0 };
-    ev(
-        cfg,
-        code,
-        a,
-        0.8,
-        &[("plmn", serving.key.plmn.display())],
-    )
+    let a = if unknown_operator && !roaming {
+        0.4
+    } else {
+        0.0
+    };
+    ev(cfg, code, a, 0.8, &[("plmn", serving.key.plmn.display())])
 }
 
 fn e3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
@@ -1150,7 +1286,10 @@ fn e3(obs: &Observation, ctx: &FeatureContext<'_>) -> Evidence {
         code,
         a,
         1.0,
-        &[("cell", serving.key.display()), ("age", format!("{age_s:.0}"))],
+        &[
+            ("cell", serving.key.display()),
+            ("age", format!("{age_s:.0}")),
+        ],
     )
 }
 

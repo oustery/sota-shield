@@ -72,7 +72,9 @@ impl Database {
              PRAGMA foreign_keys = ON;
              PRAGMA busy_timeout = 5000;",
         )?;
-        let db = Self { conn: Mutex::new(conn) };
+        let db = Self {
+            conn: Mutex::new(conn),
+        };
         db.migrate()?;
         Ok(db)
     }
@@ -140,9 +142,15 @@ impl Database {
     pub fn prune(&self, max_age_days: u32) -> Result<u64> {
         let cutoff = now_ms() - (max_age_days as i64) * 86_400_000;
         let conn = self.conn.lock().unwrap();
-        let removed = conn.execute("DELETE FROM observations WHERE ts_utc_ms < ?1", params![cutoff])?;
+        let removed = conn.execute(
+            "DELETE FROM observations WHERE ts_utc_ms < ?1",
+            params![cutoff],
+        )?;
         conn.execute("DELETE FROM episodes WHERE ended_ms < ?1", params![cutoff])?;
-        conn.execute("DELETE FROM cell_cache WHERE last_seen_ms < ?1", params![cutoff])?;
+        conn.execute(
+            "DELETE FROM cell_cache WHERE last_seen_ms < ?1",
+            params![cutoff],
+        )?;
         Ok(removed as u64)
     }
 
@@ -181,9 +189,8 @@ impl Database {
 
     pub fn episodes(&self, limit: usize) -> Result<Vec<FinishedEpisode>> {
         let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT json FROM episodes ORDER BY started_ms DESC LIMIT ?1",
-        )?;
+        let mut stmt =
+            conn.prepare("SELECT json FROM episodes ORDER BY started_ms DESC LIMIT ?1")?;
         let rows = stmt.query_map(params![limit as i64], |row| {
             let json: String = row.get(0)?;
             Ok(serde_json::from_str::<FinishedEpisode>(&json).unwrap_or_default())
@@ -227,7 +234,8 @@ impl Database {
 
     pub fn cell_cache(&self) -> Result<Vec<CellCacheEntry>> {
         let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare("SELECT json FROM cell_cache ORDER BY last_seen_ms DESC LIMIT 5000")?;
+        let mut stmt =
+            conn.prepare("SELECT json FROM cell_cache ORDER BY last_seen_ms DESC LIMIT 5000")?;
         let rows = stmt.query_map([], |row| {
             let json: String = row.get(0)?;
             Ok(serde_json::from_str::<CellCacheEntry>(&json).unwrap_or_default())
@@ -252,7 +260,9 @@ impl Database {
     pub fn kv_get<T: DeserializeOwned>(&self, key: &str) -> Result<Option<T>> {
         let conn = self.conn.lock().unwrap();
         let raw: Option<String> = conn
-            .query_row("SELECT value FROM kv WHERE key = ?1", params![key], |row| row.get(0))
+            .query_row("SELECT value FROM kv WHERE key = ?1", params![key], |row| {
+                row.get(0)
+            })
             .optional()?;
         match raw {
             None => Ok(None),
@@ -265,7 +275,9 @@ impl Database {
     }
 
     pub fn load_baseline(&self) -> Result<BaselineStore> {
-        Ok(self.kv_get::<BaselineStore>("baseline")?.unwrap_or_default())
+        Ok(self
+            .kv_get::<BaselineStore>("baseline")?
+            .unwrap_or_default())
     }
 
     pub fn save_settings(&self, settings: &Settings) -> Result<()> {
@@ -292,10 +304,13 @@ impl Database {
 
     pub fn stats(&self) -> Result<Stats> {
         let conn = self.conn.lock().unwrap();
-        let observations: i64 = conn.query_row("SELECT COUNT(*) FROM observations", [], |r| r.get(0))?;
+        let observations: i64 =
+            conn.query_row("SELECT COUNT(*) FROM observations", [], |r| r.get(0))?;
         let episodes: i64 = conn.query_row("SELECT COUNT(*) FROM episodes", [], |r| r.get(0))?;
-        let known_cells: i64 = conn.query_row("SELECT COUNT(*) FROM cell_cache", [], |r| r.get(0))?;
-        let oldest: Option<i64> = conn.query_row("SELECT MIN(ts_utc_ms) FROM observations", [], |r| r.get(0))?;
+        let known_cells: i64 =
+            conn.query_row("SELECT COUNT(*) FROM cell_cache", [], |r| r.get(0))?;
+        let oldest: Option<i64> =
+            conn.query_row("SELECT MIN(ts_utc_ms) FROM observations", [], |r| r.get(0))?;
         Ok(Stats {
             observations: observations.max(0) as u64,
             episodes: episodes.max(0) as u64,

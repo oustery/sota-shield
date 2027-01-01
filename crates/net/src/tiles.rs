@@ -49,7 +49,11 @@ impl TileClient {
                 return Ok(fs::read(&path).ok());
             }
         }
-        let _permit = self.semaphore.acquire().await.map_err(|_| NetError::InvalidResponse)?;
+        let _permit = self
+            .semaphore
+            .acquire()
+            .await
+            .map_err(|_| NetError::InvalidResponse)?;
         let url = self
             .template
             .replace("{z}", &z.to_string())
