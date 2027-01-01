@@ -22,8 +22,8 @@ pub fn run(platform: Arc<dyn Platform>, db: Arc<Database>, net: Arc<ExternalClie
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
-    slint::android::init(app).expect("не удалось инициализировать Slint на Android");
     let (vm, activity) = (app.vm_as_ptr(), app.activity_as_ptr());
+    slint::android::init(app).expect("не удалось инициализировать Slint на Android");
     let platform: Arc<dyn Platform> =
         match unsafe { sota_platform::android::AndroidPlatform::attach(vm, activity) } {
             Ok(platform) => Arc::new(platform),
