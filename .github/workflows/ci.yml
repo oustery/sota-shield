@@ -40,8 +40,42 @@ jobs:
       - name: Formatting
         run: cargo fmt --all -- --check
 
+      # TEMP-DIAGNOSTIC: emit clippy warnings as annotations, remove after fix.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets --message-format=json > clippy-messages.json 2> clippy-stderr.txt
+          clippy_status=$?
+          cat clippy-stderr.txt >&2
+          python3 - <<'PYEOF'
+          import json, sys
+          found = 0
+          for line in open("clippy-messages.json", encoding="utf-8", errors="replace"):
+              try:
+                  obj = json.loads(line)
+              except ValueError:
+                  continue
+              if obj.get("reason") != "compiler-message":
+                  continue
+              msg = obj.get("message", {})
+              level = msg.get("level", "")
+              if level not in {"warning", "error"}:
+                  continue
+              found += 1
+              code = (msg.get("code") or {}).get("code", "rustc")
+              text = (msg.get("message") or "").splitlines()[0]
+              spans = msg.get("spans") or []
+              loc = ""
+              if spans:
+                  s = spans[0]
+                  loc = f",file={s['file_name']},line={s['line']},col={s['column']}"
+              print(f"::{level}{loc}::{code}: {text}", flush=True)
+          sys.exit(1 if found else 0)
+          PYEOF
+          ann_status=$?
+          if [ "$clippy_status" -ne 0 ] || [ "$ann_status" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Tests
         run: cargo test --workspace --locked
@@ -68,13 +102,13 @@ jobs:
           restore-keys: ${{ runner.os }}-cargo-
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install NDK and build tools
         run: |
