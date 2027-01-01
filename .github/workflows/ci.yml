@@ -68,7 +68,9 @@ jobs:
               loc = ""
               if spans:
                   s = spans[0]
-                  loc = f",file={s['file_name']},line={s['line']},col={s['column']}"
+                  line_no = s.get("line_start") or s.get("line") or 1
+                  col_no = s.get("column_start") or s.get("column") or 1
+                  loc = f",file={s['file_name']},line={line_no},col={col_no}"
               print(f"::{level}{loc}::{code}: {text}", flush=True)
           sys.exit(1 if found else 0)
           PYEOF
