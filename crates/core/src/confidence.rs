@@ -13,7 +13,11 @@ pub struct ConfidenceParts {
 
 impl ConfidenceParts {
     pub fn total(&self) -> f64 {
-        (0.30 * self.time + 0.30 * self.fields + 0.20 * self.location + 0.10 * self.external + 0.10 * self.continuity)
+        (0.30 * self.time
+            + 0.30 * self.fields
+            + 0.20 * self.location
+            + 0.10 * self.external
+            + 0.10 * self.continuity)
             .clamp(0.0, 1.0)
     }
 }
@@ -35,8 +39,10 @@ pub fn compute(inputs: &ConfidenceInputs<'_>) -> (f64, ConfidenceParts) {
     let obs = inputs.obs;
 
     let time = {
-        let n = (inputs.window_samples as f64 / cfg.confidence_window_samples.max(1) as f64).min(1.0);
-        let d = (inputs.window_duration_ms.max(0) as f64 / cfg.confidence_window_ms.max(1) as f64).min(1.0);
+        let n =
+            (inputs.window_samples as f64 / cfg.confidence_window_samples.max(1) as f64).min(1.0);
+        let d = (inputs.window_duration_ms.max(0) as f64 / cfg.confidence_window_ms.max(1) as f64)
+            .min(1.0);
         (0.5 * n + 0.5 * d).clamp(0.0, 1.0)
     };
 
@@ -89,7 +95,11 @@ pub fn compute(inputs: &ConfidenceInputs<'_>) -> (f64, ConfidenceParts) {
     let external = if !inputs.external_configured {
         0.5
     } else if inputs.external_lookup_ok {
-        if inputs.external_coverage_ok { 1.0 } else { 0.6 }
+        if inputs.external_coverage_ok {
+            1.0
+        } else {
+            0.6
+        }
     } else {
         0.2
     };

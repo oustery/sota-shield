@@ -5,8 +5,8 @@ use sota_core::model::{
     Signal, SimInfo,
 };
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 
 pub struct MockPlatform {
     anomaly: AtomicBool,
@@ -107,15 +107,119 @@ impl MockPlatform {
         let mut cells = Vec::new();
         if anomaly {
             let rogue = Plmn::new("001", "01");
-            cells.push(Self::cell(rogue.clone(), Rat::Lte, 1101, 9999, Some(250), Some(1850), -61, -2, 28.0, true, ts, elapsed));
-            cells.push(Self::cell(home.clone(), Rat::Lte, 1101, 1001, Some(100), Some(1850), -105, -22, -3.0, false, ts, elapsed));
-            cells.push(Self::cell(rogue, Rat::Lte, 1102, 9998, Some(250), Some(1950), -74, -6, 18.0, false, ts, elapsed));
+            cells.push(Self::cell(
+                rogue.clone(),
+                Rat::Lte,
+                1101,
+                9999,
+                Some(250),
+                Some(1850),
+                -61,
+                -2,
+                28.0,
+                true,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                home.clone(),
+                Rat::Lte,
+                1101,
+                1001,
+                Some(100),
+                Some(1850),
+                -105,
+                -22,
+                -3.0,
+                false,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                rogue,
+                Rat::Lte,
+                1102,
+                9998,
+                Some(250),
+                Some(1950),
+                -74,
+                -6,
+                18.0,
+                false,
+                ts,
+                elapsed,
+            ));
         } else {
-            cells.push(Self::cell(home.clone(), Rat::Lte, 1101, 1001, Some(100), Some(1850), -82, -10, 12.0, true, ts, elapsed));
-            cells.push(Self::cell(home.clone(), Rat::Lte, 1101, 1002, Some(101), Some(1850), -96, -14, 8.0, false, ts, elapsed));
-            cells.push(Self::cell(home.clone(), Rat::Lte, 1101, 1003, Some(102), Some(1950), -101, -16, 6.0, false, ts, elapsed));
-            cells.push(Self::cell(home.clone(), Rat::Lte, 1102, 1004, Some(103), Some(1950), -104, -17, 5.0, false, ts, elapsed));
-            cells.push(Self::cell(home, Rat::Gsm, 1101, 1005, None, Some(42), -98, -9, 0.0, false, ts, elapsed));
+            cells.push(Self::cell(
+                home.clone(),
+                Rat::Lte,
+                1101,
+                1001,
+                Some(100),
+                Some(1850),
+                -82,
+                -10,
+                12.0,
+                true,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                home.clone(),
+                Rat::Lte,
+                1101,
+                1002,
+                Some(101),
+                Some(1850),
+                -96,
+                -14,
+                8.0,
+                false,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                home.clone(),
+                Rat::Lte,
+                1101,
+                1003,
+                Some(102),
+                Some(1950),
+                -101,
+                -16,
+                6.0,
+                false,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                home.clone(),
+                Rat::Lte,
+                1102,
+                1004,
+                Some(103),
+                Some(1950),
+                -104,
+                -17,
+                5.0,
+                false,
+                ts,
+                elapsed,
+            ));
+            cells.push(Self::cell(
+                home,
+                Rat::Gsm,
+                1101,
+                1005,
+                None,
+                Some(42),
+                -98,
+                -9,
+                0.0,
+                false,
+                ts,
+                elapsed,
+            ));
         }
 
         Observation {

@@ -1,5 +1,6 @@
 use crate::model::{
-    CellKey, CellSample, DataState, GeoPoint, NetworkInfo, Observation, Plmn, Rat, ServiceState, Signal, SimInfo,
+    CellKey, CellSample, DataState, GeoPoint, NetworkInfo, Observation, Plmn, Rat, ServiceState,
+    Signal, SimInfo,
 };
 use serde::{Deserialize, Serialize};
 
@@ -97,7 +98,9 @@ impl RawSnapshot {
             .as_deref()
             .and_then(Plmn::from_numeric);
         let sim_plmn = match (&self.sim.mcc, &self.sim.mnc) {
-            (Some(mcc), Some(mnc)) if !mcc.is_empty() && !mnc.is_empty() => Some(Plmn::new(mcc, mnc)),
+            (Some(mcc), Some(mnc)) if !mcc.is_empty() && !mnc.is_empty() => {
+                Some(Plmn::new(mcc, mnc))
+            }
             _ => None,
         };
 
@@ -108,7 +111,11 @@ impl RawSnapshot {
                 let rat = Rat::parse(&raw.rat);
                 let mut plmn = Plmn::new(raw.mcc.unwrap_or_default(), raw.mnc.unwrap_or_default());
                 if plmn.is_empty()
-                    && let Some(fallback) = if raw.registered { operator_plmn.as_ref() } else { None }
+                    && let Some(fallback) = if raw.registered {
+                        operator_plmn.as_ref()
+                    } else {
+                        None
+                    }
                 {
                     plmn = fallback.clone();
                 }
@@ -158,8 +165,14 @@ impl RawSnapshot {
             elapsed_ms: self.elapsed_ms,
             geo,
             sim: SimInfo {
-                mcc: self.sim.mcc.or_else(|| sim_plmn.as_ref().map(|p| p.mcc.clone())),
-                mnc: self.sim.mnc.or_else(|| sim_plmn.as_ref().map(|p| p.mnc.clone())),
+                mcc: self
+                    .sim
+                    .mcc
+                    .or_else(|| sim_plmn.as_ref().map(|p| p.mcc.clone())),
+                mnc: self
+                    .sim
+                    .mnc
+                    .or_else(|| sim_plmn.as_ref().map(|p| p.mnc.clone())),
                 roaming: self.sim.roaming,
                 operator_name: self.sim.operator_name,
             },
@@ -203,12 +216,15 @@ mod tests {
         assert_eq!(obs.ts_utc_ms, 1_700_000_000_000);
         assert_eq!(obs.cells.len(), 2);
         let serving = obs.serving().unwrap();
-        assert_eq!(serving.key, CellKey {
-            plmn: Plmn::new("250", "01"),
-            rat: Rat::Lte,
-            area: Some(12345),
-            ci: 123456789,
-        });
+        assert_eq!(
+            serving.key,
+            CellKey {
+                plmn: Plmn::new("250", "01"),
+                rat: Rat::Lte,
+                area: Some(12345),
+                ci: 123456789,
+            }
+        );
         assert_eq!(serving.signal.rsrp, Some(-81));
         assert_eq!(obs.neighbors().len(), 1);
         assert_eq!(obs.geo.as_ref().unwrap().provider, "gps");

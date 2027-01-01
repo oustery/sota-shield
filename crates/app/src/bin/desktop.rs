@@ -1,7 +1,7 @@
-use sota_shield::run;
 use sota_data::Database;
 use sota_net::ExternalClient;
 use sota_platform::{MockPlatform, Platform};
+use sota_shield::run;
 use std::sync::Arc;
 
 fn main() {

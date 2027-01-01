@@ -39,5 +39,11 @@ version = "1.19.1"
 default-features = false
 features = ["compat-1-2", "std", "backend-winit", "renderer-femtovg"]
 
+# Slint/parley/fontique pull yeslogic-fontconfig-sys on Linux. Enabling `dlopen`
+# avoids requiring fontconfig.pc at compile time (libfontconfig is loaded at runtime).
+[target.'cfg(not(target_os = "android"))'.dependencies.fontique]
+version = "0.12.0"
+features = ["fontconfig-dlopen"]
+
 [build-dependencies]
 slint-build.workspace = true

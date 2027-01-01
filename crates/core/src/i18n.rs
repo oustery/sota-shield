@@ -86,11 +86,19 @@ pub fn zone_description(zone: Zone, lang: Lang) -> &'static str {
 
 pub fn category_title(category: Category, lang: Lang) -> &'static str {
     match category {
-        Category::Idn => pick(lang, "Идентичность и конфигурация", "Identity and configuration"),
+        Category::Idn => pick(
+            lang,
+            "Идентичность и конфигурация",
+            "Identity and configuration",
+        ),
         Category::Sig => pick(lang, "Радиофизическое правдоподобие", "Radio plausibility"),
         Category::Top => pick(lang, "Топология и соседство", "Topology and neighbours"),
         Category::Mob => pick(lang, "Мобильность и сервис", "Mobility and service"),
-        Category::Ext => pick(lang, "Внешний и исторический контекст", "External and historical context"),
+        Category::Ext => pick(
+            lang,
+            "Внешний и исторический контекст",
+            "External and historical context",
+        ),
     }
 }
 
@@ -98,29 +106,69 @@ pub fn feature_title(code: FeatureCode, lang: Lang) -> &'static str {
     use FeatureCode::*;
     match code {
         A1 => pick(lang, "PLMN не совпадает с домашним", "PLMN mismatch"),
-        A2 => pick(lang, "Недопустимый или тестовый PLMN", "Invalid or test PLMN"),
+        A2 => pick(
+            lang,
+            "Недопустимый или тестовый PLMN",
+            "Invalid or test PLMN",
+        ),
         A3 => pick(lang, "Коллизия идентичности сот", "Cell identity collision"),
         A4 => pick(lang, "Подозрительные поля соты", "Suspicious cell fields"),
         A5 => pick(lang, "Скачок TAC/LAC", "TAC/LAC jump"),
         B1 => pick(lang, "Конфликт метрик сигнала", "Signal metric conflict"),
-        B2 => pick(lang, "Провал качества при стабильном уровне", "Quality drop at stable level"),
-        B3 => pick(lang, "Сила сигнала не по расстоянию", "Implausible strength for distance"),
-        B4 => pick(lang, "Несогласованный Timing Advance", "Inconsistent Timing Advance"),
+        B2 => pick(
+            lang,
+            "Провал качества при стабильном уровне",
+            "Quality drop at stable level",
+        ),
+        B3 => pick(
+            lang,
+            "Сила сигнала не по расстоянию",
+            "Implausible strength for distance",
+        ),
+        B4 => pick(
+            lang,
+            "Несогласованный Timing Advance",
+            "Inconsistent Timing Advance",
+        ),
         B5 => pick(lang, "Резкий выброс метрик", "Sharp metric step"),
-        C1 => pick(lang, "Пропали ожидаемые соседи", "Expected neighbours disappeared"),
+        C1 => pick(
+            lang,
+            "Пропали ожидаемые соседи",
+            "Expected neighbours disappeared",
+        ),
         C2 => pick(lang, "Изолированная сильная сота", "Isolated strong cell"),
         C3 => pick(lang, "Коллизия PCI/ARFCN", "PCI/ARFCN collision"),
         C4 => pick(lang, "Исчезли все соседи", "All neighbours disappeared"),
-        C5 => pick(lang, "Аномальная текучесть соседей", "Abnormal neighbour churn"),
+        C5 => pick(
+            lang,
+            "Аномальная текучесть соседей",
+            "Abnormal neighbour churn",
+        ),
         D1 => pick(lang, "Ping-pong хендоверы", "Ping-pong handovers"),
-        D2 => pick(lang, "Хендовер невозможен по геометрии", "Geometrically impossible handover"),
+        D2 => pick(
+            lang,
+            "Хендовер невозможен по геометрии",
+            "Geometrically impossible handover",
+        ),
         D3 => pick(lang, "Частые смены TAC/LAC", "Frequent TAC/LAC changes"),
         D4 => pick(lang, "Мигание сервиса", "Service flapping"),
         D5 => pick(lang, "Частые reselection", "Frequent reselections"),
-        E1 => pick(lang, "Сота отсутствует в локальной базе", "Cell absent from local database"),
-        E2 => pick(lang, "Оператор не встречался в районе", "Operator not seen in the area"),
+        E1 => pick(
+            lang,
+            "Сота отсутствует в локальной базе",
+            "Cell absent from local database",
+        ),
+        E2 => pick(
+            lang,
+            "Оператор не встречался в районе",
+            "Operator not seen in the area",
+        ),
         E3 => pick(lang, "Новая сильная сота", "New strong cell"),
-        E4 => pick(lang, "Слабый сосед стал обслуживающей", "Weak neighbour became serving"),
+        E4 => pick(
+            lang,
+            "Слабый сосед стал обслуживающей",
+            "Weak neighbour became serving",
+        ),
     }
 }
 
@@ -163,9 +211,19 @@ pub fn feature_reason(evidence: &Evidence, lang: Lang) -> String {
         }
         A2 => {
             if ru {
-                format!("Недопустимый или тестовый PLMN {} (MCC {}, MNC {}).", p(evidence, "plmn"), p(evidence, "mcc"), p(evidence, "mnc"))
+                format!(
+                    "Недопустимый или тестовый PLMN {} (MCC {}, MNC {}).",
+                    p(evidence, "plmn"),
+                    p(evidence, "mcc"),
+                    p(evidence, "mnc")
+                )
             } else {
-                format!("Invalid or test PLMN {} (MCC {}, MNC {}).", p(evidence, "plmn"), p(evidence, "mcc"), p(evidence, "mnc"))
+                format!(
+                    "Invalid or test PLMN {} (MCC {}, MNC {}).",
+                    p(evidence, "plmn"),
+                    p(evidence, "mcc"),
+                    p(evidence, "mnc")
+                )
             }
         }
         A3 => {
@@ -389,9 +447,17 @@ pub fn feature_reason(evidence: &Evidence, lang: Lang) -> String {
         }
         D3 => {
             if ru {
-                format!("Частые смены TAC: {} за {} с.", p(evidence, "changes"), p(evidence, "seconds"))
+                format!(
+                    "Частые смены TAC: {} за {} с.",
+                    p(evidence, "changes"),
+                    p(evidence, "seconds")
+                )
             } else {
-                format!("Frequent TAC changes: {} over {} s.", p(evidence, "changes"), p(evidence, "seconds"))
+                format!(
+                    "Frequent TAC changes: {} over {} s.",
+                    p(evidence, "changes"),
+                    p(evidence, "seconds")
+                )
             }
         }
         D4 => {
@@ -443,9 +509,15 @@ pub fn feature_reason(evidence: &Evidence, lang: Lang) -> String {
         }
         E2 => {
             if ru {
-                format!("Оператор {} не встречался среди известных сот района.", p(evidence, "plmn"))
+                format!(
+                    "Оператор {} не встречался среди известных сот района.",
+                    p(evidence, "plmn")
+                )
             } else {
-                format!("Operator {} has not been seen among known cells in the area.", p(evidence, "plmn"))
+                format!(
+                    "Operator {} has not been seen among known cells in the area.",
+                    p(evidence, "plmn")
+                )
             }
         }
         E3 => {
@@ -497,13 +569,21 @@ pub fn confidence_explanation(parts: &ConfidenceParts, total: f64, lang: Lang) -
         hints.push(pick(lang, "не хватает полей сот", "missing cell fields"));
     }
     if parts.location < 0.5 {
-        hints.push(pick(lang, "геолокация отсутствует, mock или неточна", "location missing, mock or inaccurate"));
+        hints.push(pick(
+            lang,
+            "геолокация отсутствует, mock или неточна",
+            "location missing, mock or inaccurate",
+        ));
     }
     if parts.continuity < 0.6 {
         hints.push(pick(lang, "были разрывы данных", "data gaps"));
     }
     if (parts.external - 0.5).abs() < 1e-9 {
-        hints.push(pick(lang, "внешняя база выключена", "external database off"));
+        hints.push(pick(
+            lang,
+            "внешняя база выключена",
+            "external database off",
+        ));
     }
     let base = if lang == Lang::Ru {
         format!(
@@ -546,9 +626,15 @@ pub fn notify_title(level: u8, lang: Lang) -> String {
 
 pub fn notify_body(cai: f64, reason: &str, lang: Lang) -> String {
     if lang == Lang::Ru {
-        format!("CAI {:.0} · {} Оценка вероятностная, не доказательство.", cai, reason)
+        format!(
+            "CAI {:.0} · {} Оценка вероятностная, не доказательство.",
+            cai, reason
+        )
     } else {
-        format!("CAI {:.0} · {} A probabilistic estimate, not proof.", cai, reason)
+        format!(
+            "CAI {:.0} · {} A probabilistic estimate, not proof.",
+            cai, reason
+        )
     }
 }
 

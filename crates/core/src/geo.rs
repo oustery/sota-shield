@@ -11,7 +11,11 @@ pub fn haversine_m(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
 
 /// Free-space path loss in dB: `20·log10(d_km) + 20·log10(f_MHz) + 32.44`.
 pub fn fspl_db(distance_km: f64, frequency_mhz: f64) -> Option<f64> {
-    if distance_km <= 0.0 || frequency_mhz <= 0.0 || !distance_km.is_finite() || !frequency_mhz.is_finite() {
+    if distance_km <= 0.0
+        || frequency_mhz <= 0.0
+        || !distance_km.is_finite()
+        || !frequency_mhz.is_finite()
+    {
         return None;
     }
     Some(20.0 * distance_km.log10() + 20.0 * frequency_mhz.log10() + 32.44)

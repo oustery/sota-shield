@@ -1,9 +1,9 @@
 use crate::db::Database;
 use crate::settings::Settings;
+use serde::Serialize;
 use sota_core::baseline::BaselineStore;
 use sota_core::episode::FinishedEpisode;
 use sota_core::model::{ALGORITHM_VERSION, Observation};
-use serde::Serialize;
 use std::fmt::Write;
 
 #[derive(Serialize)]
@@ -19,7 +19,11 @@ struct ExportEnvelope<'a> {
     baseline: &'a BaselineStore,
 }
 
-pub fn export_json(db: &Database, hours: u32, lang: sota_core::i18n::Lang) -> Result<String, crate::db::DataError> {
+pub fn export_json(
+    db: &Database,
+    hours: u32,
+    lang: sota_core::i18n::Lang,
+) -> Result<String, crate::db::DataError> {
     let settings = db.load_settings()?;
     let history = db.history(hours, 20_000)?;
     let episodes = db.episodes(500)?;

@@ -1,6 +1,6 @@
+use serde::Serialize;
 use sota_core::i18n::Lang;
 use sota_core::model::Observation;
-use serde::Serialize;
 use thiserror::Error;
 
 #[derive(Debug, Error)]

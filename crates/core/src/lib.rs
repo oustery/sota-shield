@@ -1,7 +1,7 @@
 pub mod baseline;
 pub mod cai;
-pub mod config;
 pub mod confidence;
+pub mod config;
 pub mod episode;
 pub mod feature;
 pub mod features;

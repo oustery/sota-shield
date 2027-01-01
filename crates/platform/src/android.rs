@@ -9,15 +9,15 @@ use sota_core::raw::RawSnapshot;
 use std::ffi::c_void;
 
 const BRIDGE: &jni::strings::JNIStr = jni::jni_str!("dev/sotashield/app/PlatformBridge");
-static SIG_SNAPSHOT: MethodSignature = jni::jni_sig!("(Landroid/content/Context;)Ljava/lang/String;");
+static SIG_SNAPSHOT: MethodSignature =
+    jni::jni_sig!("(Landroid/content/Context;)Ljava/lang/String;");
 static SIG_NOTIFY: MethodSignature =
     jni::jni_sig!("(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;I)V");
 static SIG_SECRET_GET: MethodSignature =
     jni::jni_sig!("(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;");
 static SIG_SECRET_SET: MethodSignature =
     jni::jni_sig!("(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V");
-static SIG_SHARE: MethodSignature =
-    jni::jni_sig!("(Landroid/content/Context;Ljava/lang/String;)V");
+static SIG_SHARE: MethodSignature = jni::jni_sig!("(Landroid/content/Context;Ljava/lang/String;)V");
 static SIG_BOOL_CTX: MethodSignature = jni::jni_sig!("(Landroid/content/Context;)Z");
 
 pub struct AndroidPlatform {
@@ -118,8 +118,13 @@ impl Platform for AndroidPlatform {
     fn permissions(&self) -> PermissionState {
         self.with_env(|env| {
             let activity = self.activity.as_obj();
-            let json = Self::call_string(env, "permissions", &SIG_SNAPSHOT, &[JValue::Object(activity)])?
-                .unwrap_or_default();
+            let json = Self::call_string(
+                env,
+                "permissions",
+                &SIG_SNAPSHOT,
+                &[JValue::Object(activity)],
+            )?
+            .unwrap_or_default();
             Ok(serde_json::from_str(&json).unwrap_or_default())
         })
         .unwrap_or_default()
@@ -211,8 +216,9 @@ impl Platform for AndroidPlatform {
     fn locale(&self) -> Lang {
         self.with_env(|env| {
             let activity = self.activity.as_obj();
-            let code = Self::call_string(env, "locale", &SIG_SNAPSHOT, &[JValue::Object(activity)])?
-                .unwrap_or_default();
+            let code =
+                Self::call_string(env, "locale", &SIG_SNAPSHOT, &[JValue::Object(activity)])?
+                    .unwrap_or_default();
             Ok(Lang::parse(&code))
         })
         .unwrap_or(Lang::Ru)
@@ -221,7 +227,12 @@ impl Platform for AndroidPlatform {
     fn battery_low(&self) -> bool {
         self.with_env(|env| {
             let activity = self.activity.as_obj();
-            Self::call_bool(env, "batteryLow", &SIG_BOOL_CTX, &[JValue::Object(activity)])
+            Self::call_bool(
+                env,
+                "batteryLow",
+                &SIG_BOOL_CTX,
+                &[JValue::Object(activity)],
+            )
         })
         .unwrap_or(false)
     }
@@ -229,7 +240,8 @@ impl Platform for AndroidPlatform {
     fn data_dir(&self) -> std::path::PathBuf {
         self.with_env(|env| {
             let activity = self.activity.as_obj();
-            let path = Self::call_string(env, "dataDir", &SIG_SNAPSHOT, &[JValue::Object(activity)])?;
+            let path =
+                Self::call_string(env, "dataDir", &SIG_SNAPSHOT, &[JValue::Object(activity)])?;
             Ok(path
                 .filter(|p| !p.is_empty())
                 .map(std::path::PathBuf::from)
