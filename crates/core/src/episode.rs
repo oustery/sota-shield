@@ -50,6 +50,7 @@ impl ActiveEpisode {
         episode
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn absorb(
         &mut self,
         ts_ms: i64,
@@ -180,7 +181,7 @@ pub enum EpisodeEvent {
     None,
     Started,
     Updated,
-    Ended(FinishedEpisode),
+    Ended(Box<FinishedEpisode>),
 }
 
 impl EpisodeEvent {

@@ -57,6 +57,7 @@ impl MockPlatform {
         self.shared.lock().unwrap().clone()
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn cell(
         plmn: Plmn,
         rat: Rat,

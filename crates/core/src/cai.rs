@@ -389,7 +389,7 @@ impl CaiEngine {
         if finished_to_take && let Some(episode) = self.active_episode.take() {
             let last_above_ms = episode.last_above_ms;
             let finished = episode.finish(last_above_ms);
-            episode_event = EpisodeEvent::Ended(finished);
+            episode_event = EpisodeEvent::Ended(Box::new(finished));
         }
 
         let mut should_notify = false;
