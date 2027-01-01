@@ -40,8 +40,48 @@ jobs:
       - name: Formatting
         run: cargo fmt --all -- --check
 
+      # TEMP-DIAGNOSTIC: emit clippy warnings as annotations, remove after fix.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets --message-format=json > clippy-messages.json 2> clippy-stderr.txt
+          clippy_status=$?
+          python3 - <<'PYEOF'
+          import json, os, sys
+          seen = {}
+          for line in open("clippy-messages.json", encoding="utf-8", errors="replace"):
+              try:
+                  obj = json.loads(line)
+              except ValueError:
+                  continue
+              if obj.get("reason") != "compiler-message":
+                  continue
+              msg = obj.get("message", {})
+              level = msg.get("level", "")
+              if level not in {"warning", "error"}:
+                  continue
+              code = (msg.get("code") or {}).get("code", "rustc")
+              text = (msg.get("message") or "").splitlines()[0]
+              spans = msg.get("spans") or []
+              loc = "?"
+              if spans:
+                  s = next((x for x in spans if x.get("is_primary")), spans[0])
+                  fname = s["file_name"]
+                  cwd = os.getcwd()
+                  if fname.startswith(cwd + os.sep):
+                      fname = os.path.relpath(fname, cwd)
+                  loc = f"{fname}:{s.get('line_start') or 1}:{s.get('column_start') or 1}"
+              key = (code, loc, text)
+              seen[key] = seen.get(key, 0) + 1
+          for (code, loc, text), n in sorted(seen.items()):
+              print(f"::error::{code} {loc} (x{n}): {text}", flush=True)
+          print(f"::error::clippy-diagnostic: {len(seen)} unique message(s)", flush=True)
+          sys.exit(1 if seen else 0)
+          PYEOF
+          ann_status=$?
+          if [ "$clippy_status" -ne 0 ] || [ "$ann_status" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Tests
         run: cargo test --workspace --locked
@@ -85,11 +125,26 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
+      # TEMP-DIAGNOSTIC: surface cargo-ndk errors as an annotation, remove after fix.
       - name: Build native libraries
         run: |
+          set +e
           cargo ndk -t aarch64-linux-android -t x86_64-linux-android \
             -o android/app/src/main/jniLibs \
-            build --release --locked -p sota-app --lib
+            build --release --locked -p sota-app --lib > cargo-ndk.log 2>&1
+          build_status=$?
+          tail -n 60 cargo-ndk.log
+          python3 - "$build_status" <<'PYEOF'
+          import sys
+          lines = open("cargo-ndk.log", encoding="utf-8", errors="replace").read().splitlines()
+          keep = [l for l in lines if l.startswith("error") or "error[" in l or l.lstrip().startswith("-->") or l.lstrip().startswith("=")]
+          text = "\n".join((keep or lines)[-50:])
+          if len(text) > 6000:
+              text = text[-6000:]
+          esc = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error::cargo-ndk build failed (exit {sys.argv[1]}): {esc}", flush=True)
+          PYEOF
+          exit $build_status
 
       - name: Package debug APKs
         working-directory: android
