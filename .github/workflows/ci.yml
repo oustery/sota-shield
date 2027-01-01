@@ -67,15 +67,15 @@ jobs:
               spans = msg.get("spans") or []
               loc = ""
               if spans:
-                  s = spans[0]
+                  s = next((x for x in spans if x.get("is_primary")), spans[0])
                   line_no = s.get("line_start") or s.get("line") or 1
                   col_no = s.get("column_start") or s.get("column") or 1
                   fname = s["file_name"]
                   cwd = os.getcwd()
                   if fname.startswith(cwd + os.sep):
                       fname = os.path.relpath(fname, cwd)
-                  loc = f",file={fname},line={line_no},endLine={line_no}"
-              print(f"::{level}{loc}::{code}: {text}", flush=True)
+                  loc = f" {fname}:{line_no}:{col_no}:"
+              print(f"::{level}::{code}{loc} {text}", flush=True)
           print(f"::error::clippy-diagnostic: {found} warning/error message(s), clippy output parsed", flush=True)
           sys.exit(1 if found else 0)
           PYEOF
