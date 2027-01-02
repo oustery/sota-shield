@@ -24,12 +24,12 @@ export struct EpisodeItem {
 component Chip inherits Rectangle {
     in property <string> text;
     in property <color> text-color: #E8EDF2;
-    height: 24px;
+    height: 26px;
     vertical-stretch: 0;
     background: #1B2430;
     border-width: 1px;
     border-color: #2A3A4B;
-    border-radius: 12px;
+    border-radius: 13px;
     Text {
         text: root.text;
         color: root.text-color;
@@ -49,17 +49,20 @@ component StatBlock inherits Rectangle {
     border-width: 1px;
     border-color: #22303E;
     border-radius: 10px;
-    height: 78px;
+    height: 82px;
+    vertical-stretch: 0;
     Text {
         x: 12px;
         y: 10px;
+        width: root.width - 24px;
         text: root.label;
         color: #7D8FA1;
         font-size: 11px;
+        overflow: elide;
     }
     Text {
         x: 12px;
-        y: 28px;
+        y: 29px;
         width: root.width - 24px;
         text: root.value;
         color: root.value-color;
@@ -69,7 +72,7 @@ component StatBlock inherits Rectangle {
     }
     Text {
         x: 12px;
-        y: 54px;
+        y: 56px;
         width: root.width - 24px;
         text: root.hint;
         color: #6C7D8E;
@@ -88,7 +91,8 @@ component ActionButton inherits Rectangle {
     border-width: root.primary ? 0px : 1px;
     border-color: #2A3A4B;
     border-radius: 10px;
-    height: 46px;
+    height: 48px;
+    vertical-stretch: 0;
     opacity: root.enabled ? 1 : 0.5;
     Text {
         text: root.label;
@@ -113,21 +117,24 @@ component SwitchRow inherits Rectangle {
     in property <string> hint: "";
     in property <bool> checked: false;
     callback toggled(bool);
-    height: 62px;
+    height: 64px;
+    vertical-stretch: 0;
     background: #141A22;
     border-width: 1px;
     border-color: #22303E;
     border-radius: 10px;
     Text {
         x: 12px;
-        y: 10px;
+        y: 11px;
+        width: root.width - 76px;
         text: root.label;
         color: #DDE6EE;
         font-size: 15px;
+        overflow: elide;
     }
     Text {
         x: 12px;
-        y: 34px;
+        y: 35px;
         width: root.width - 76px;
         text: root.hint;
         color: #7D8FA1;
@@ -135,16 +142,16 @@ component SwitchRow inherits Rectangle {
         overflow: elide;
     }
     Rectangle {
-        x: root.width - 56px;
-        y: 18px;
-        width: 44px;
+        x: root.width - 58px;
+        y: 19px;
+        width: 46px;
         height: 26px;
         border-radius: 13px;
         background: root.checked ? #2F6F6A : #29323D;
         border-width: 1px;
         border-color: root.checked ? #6FD1C8 : #3A4756;
         Rectangle {
-            x: root.checked ? 20px : 2px;
+            x: root.checked ? 22px : 2px;
             y: 2px;
             width: 20px;
             height: 20px;
@@ -161,8 +168,6 @@ component SwitchRow inherits Rectangle {
 
 export component AppWindow inherits Window {
     title: "Sota Shield";
-    width: 420px;
-    height: 860px;
     background: #0E1217;
 
     in-out property <int> tab: 0;
@@ -216,30 +221,36 @@ export component AppWindow inherits Window {
 
     // ---------------------------------------------------------------- header
     Rectangle {
-        height: 58px;
+        y: 0px;
+        width: root.width;
+        height: 58px + root.safe-area-insets.top;
         background: #121821;
         Text {
             x: 16px;
-            y: 10px;
+            y: root.safe-area-insets.top + 9px;
+            width: root.width - 104px;
             text: "SOTA SHIELD";
             color: #E8EDF2;
             font-size: 17px;
             font-weight: 700;
+            overflow: elide;
         }
         Text {
             x: 16px;
-            y: 33px;
+            y: root.safe-area-insets.top + 32px;
+            width: root.width - 104px;
             text: root.monitoring ? @tr("sota" => "Мониторинг активен")
                 : @tr("sota" => "Мониторинг выключен");
             color: root.monitoring ? #6FD1C8 : #7D8FA1;
             font-size: 11px;
+            overflow: elide;
         }
         Rectangle {
             x: root.width - 92px;
-            y: 17px;
+            y: root.safe-area-insets.top + 16px;
             width: 76px;
-            height: 26px;
-            border-radius: 13px;
+            height: 28px;
+            border-radius: 14px;
             background: #1B2430;
             border-width: 1px;
             border-color: #2A3A4B;
@@ -259,184 +270,189 @@ export component AppWindow inherits Window {
     }
 
     // ---------------------------------------------------------------- body
-    Rectangle {
-        y: 58px;
-        height: root.height - 58px - 64px;
+    Flickable {
+        y: 58px + root.safe-area-insets.top;
+        x: 0px;
         width: root.width;
-        background: #0E1217;
+        height: root.height - 58px - 64px - root.safe-area-insets.top - root.safe-area-insets.bottom;
+        VerticalLayout {
+            width: 100%;
+            padding: 14px;
+            spacing: 12px;
 
-        // --- tab 0: shield ------------------------------------------------
-        Rectangle {
-            visible: root.tab == 0;
-            width: parent.width;
-            height: parent.height;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 12px;
+            // --- tab 0: shield --------------------------------------------
+            if root.tab == 0 : Rectangle {
+                background: #111821;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 14px;
+                height: 188px;
+                vertical-stretch: 0;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
 
-                Rectangle {
-                    height: 196px;
-                    background: #111821;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 14px;
-                    VerticalLayout {
-                        padding: 14px;
+                    HorizontalLayout {
                         spacing: 8px;
-
-                        HorizontalLayout {
-                            spacing: 8px;
-                            Text {
-                                text: @tr("sota" => "Индикатор аномалии");
-                                color: #7D8FA1;
-                                font-size: 12px;
-                                vertical-alignment: TextVerticalAlignment.center;
-                            }
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                height: 1px;
-                                background: #22303E;
-                            }
-                            Chip {
-                                text: root.zone-label;
-                                text-color: root.zone-color;
-                            }
+                        Text {
+                            text: @tr("sota" => "Индикатор аномалии");
+                            color: #7D8FA1;
+                            font-size: 12px;
+                            vertical-alignment: TextVerticalAlignment.center;
                         }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 1px;
+                            background: #22303E;
+                        }
+                        Chip {
+                            text: root.zone-label;
+                            text-color: root.zone-color;
+                        }
+                    }
 
-                        HorizontalLayout {
-                            spacing: 12px;
-                            alignment: LayoutAlignment.center;
+                    HorizontalLayout {
+                        spacing: 12px;
+                        alignment: LayoutAlignment.center;
+                        Text {
+                            text: root.cai-label;
+                            color: root.zone-color;
+                            font-size: 52px;
+                            font-weight: 700;
+                        }
+                        VerticalLayout {
+                            spacing: 2px;
                             Text {
-                                text: root.cai-label;
-                                color: root.zone-color;
-                                font-size: 54px;
+                                text: @tr("sota" => "уверенность");
+                                color: #7D8FA1;
+                                font-size: 11px;
+                            }
+                            Text {
+                                text: root.confidence-label;
+                                color: #DDE6EE;
+                                font-size: 22px;
                                 font-weight: 700;
                             }
-                            VerticalLayout {
-                                spacing: 2px;
-                                Text {
-                                    text: @tr("sota" => "уверенность");
-                                    color: #7D8FA1;
-                                    font-size: 11px;
-                                }
-                                Text {
-                                    text: root.confidence-label;
-                                    color: #DDE6EE;
-                                    font-size: 22px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: root.zone-hint;
-                                    color: #6C7D8E;
-                                    font-size: 11px;
-                                }
+                            Text {
+                                text: root.zone-hint;
+                                color: #6C7D8E;
+                                font-size: 11px;
+                                wrap: word-wrap;
                             }
                         }
+                    }
 
-                        HorizontalLayout {
-                            spacing: 2px;
+                    HorizontalLayout {
+                        spacing: 2px;
+                        height: 18px;
+                        for i in 48: Rectangle {
+                            horizontal-stretch: 1;
+                            vertical-stretch: 0;
                             height: 18px;
-                            for i in 48: Rectangle {
-                                horizontal-stretch: 1;
-                                vertical-stretch: 0;
-                                height: 18px;
-                                border-radius: 2px;
-                                background: i < root.lit-segments ? root.zone-color : #1E2833;
-                            }
+                            border-radius: 2px;
+                            background: i < root.lit-segments ? root.zone-color : #1E2833;
                         }
                     }
                 }
+            }
 
-                Rectangle {
-                    height: 90px;
-                    background: #141A22;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 12px;
-                    Text {
-                        x: 12px;
-                        y: 12px;
-                        text: @tr("sota" => "Обслуживающая сота");
-                        color: #7D8FA1;
-                        font-size: 11px;
-                    }
-                    Text {
-                        x: 12px;
-                        y: 30px;
-                        width: root.width - 24px;
-                        text: root.serving-label;
-                        color: #E8EDF2;
-                        font-size: 16px;
-                        font-weight: 600;
-                        overflow: elide;
-                    }
-                    Text {
-                        x: 12px;
-                        y: 56px;
-                        width: root.width - 24px;
-                        text: root.serving-meta;
-                        color: #8296A8;
-                        font-size: 12px;
-                        overflow: elide;
+            if root.tab == 0 : Rectangle {
+                height: 92px;
+                vertical-stretch: 0;
+                background: #141A22;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 12px;
+                Text {
+                    x: 12px;
+                    y: 10px;
+                    width: parent.width - 24px;
+                    text: @tr("sota" => "Обслуживающая сота");
+                    color: #7D8FA1;
+                    font-size: 11px;
+                }
+                Text {
+                    x: 12px;
+                    y: 29px;
+                    width: parent.width - 24px;
+                    text: root.serving-label;
+                    color: #E8EDF2;
+                    font-size: 15px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    x: 12px;
+                    y: 55px;
+                    width: parent.width - 24px;
+                    text: root.serving-meta;
+                    color: #8296A8;
+                    font-size: 12px;
+                    overflow: elide;
+                }
+            }
+
+            if root.tab == 0 : HorizontalLayout {
+                spacing: 10px;
+                StatBlock {
+                    label: @tr("sota" => "Сигнал");
+                    value: root.signal-meta;
+                    hint: root.service-meta;
+                }
+                StatBlock {
+                    label: @tr("sota" => "Уверенность");
+                    value: root.confidence-label;
+                    hint: root.confidence-detail;
+                    value-color: #9FD8FF;
+                }
+            }
+
+            if root.tab == 0 && root.episode-active : Rectangle {
+                height: 62px;
+                vertical-stretch: 0;
+                background: #241A18;
+                border-width: 1px;
+                border-color: #6A3A32;
+                border-radius: 12px;
+                Text {
+                    x: 12px;
+                    y: 10px;
+                    width: parent.width - 24px;
+                    text: root.episode-banner;
+                    color: #F0C7B8;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                TouchArea {
+                    clicked => {
+                        root.acknowledge-episode();
                     }
                 }
+            }
 
-                HorizontalLayout {
-                    spacing: 10px;
-                    StatBlock {
-                        label: @tr("sota" => "Сигнал");
-                        value: root.signal-meta;
-                        hint: root.service-meta;
-                    }
-                    StatBlock {
-                        label: @tr("sota" => "Уверенность");
-                        value: root.confidence-label;
-                        hint: root.confidence-detail;
-                        value-color: #9FD8FF;
-                    }
+            if root.tab == 0 : Rectangle {
+                height: 42px;
+                vertical-stretch: 0;
+                background: #141A22;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 10px;
+                Text {
+                    x: 12px;
+                    text: @tr("sota" => "Почему такой балл");
+                    color: #DDE6EE;
+                    font-size: 14px;
+                    font-weight: 600;
+                    vertical-alignment: TextVerticalAlignment.center;
                 }
+            }
 
-                Rectangle {
-                    visible: root.episode-active;
-                    height: 62px;
-                    background: #241A18;
-                    border-width: 1px;
-                    border-color: #6A3A32;
-                    border-radius: 12px;
-                    Text {
-                        x: 12px;
-                        y: 10px;
-                        width: root.width - 24px;
-                        text: root.episode-banner;
-                        color: #F0C7B8;
-                        font-size: 13px;
-                        wrap: word-wrap;
-                    }
-                    TouchArea {
-                        clicked => {
-                            root.acknowledge-episode();
-                        }
-                    }
-                }
-
-                Rectangle {
-                    height: 44px;
-                    background: #141A22;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 10px;
-                    Text {
-                        x: 12px;
-                        text: @tr("sota" => "Почему такой балл");
-                        color: #DDE6EE;
-                        font-size: 14px;
-                        font-weight: 600;
-                        vertical-alignment: TextVerticalAlignment.center;
-                    }
-                }
-
-                for reason in root.reasons: Rectangle {
-                    height: 78px;
+            if root.tab == 0 : VerticalLayout {
+                spacing: 12px;
+                vertical-stretch: 0;
+                for reason in root.reasons : Rectangle {
+                    height: 84px;
+                    vertical-stretch: 0;
                     background: #141A22;
                     border-width: 1px;
                     border-color: #22303E;
@@ -451,6 +467,7 @@ export component AppWindow inherits Window {
                                 color: #E8EDF2;
                                 font-size: 14px;
                                 font-weight: 600;
+                                overflow: elide;
                             }
                             Rectangle {
                                 horizontal-stretch: 1;
@@ -471,71 +488,70 @@ export component AppWindow inherits Window {
                             color: #8296A8;
                             font-size: 12px;
                             wrap: word-wrap;
+                            overflow: elide;
                         }
                     }
-                }
-
-                Rectangle {
-                    height: 96px;
-                    background: #141A22;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 12px;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 8px;
-                        Text {
-                            text: @tr("sota" => "Последние измерения");
-                            color: #7D8FA1;
-                            font-size: 12px;
-                        }
-                        Rectangle {
-                            height: 46px;
-                            background: #101720;
-                            border-radius: 6px;
-                            for value[index] in root.history: Rectangle {
-                                x: 2px + index * 6px;
-                                y: 44px - 42px * value;
-                                width: 4px;
-                                height: 42px * value;
-                                border-radius: 2px;
-                                background: #2F6F6A;
-                            }
-                        }
-                    }
-                }
-
-                Text {
-                    text: root.disclaimer;
-                    color: #5E6E7E;
-                    font-size: 10px;
-                    wrap: word-wrap;
                 }
             }
-        }
 
-        // --- tab 1: cells -------------------------------------------------
-        Rectangle {
-            visible: root.tab == 1;
-            width: parent.width;
-            height: parent.height;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
-                Text {
-                    text: @tr("sota" => "Соты в эфире");
-                    color: #E8EDF2;
-                    font-size: 18px;
-                    font-weight: 700;
+            if root.tab == 0 : Rectangle {
+                height: 100px;
+                vertical-stretch: 0;
+                background: #141A22;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 12px;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("sota" => "Последние измерения");
+                        color: #7D8FA1;
+                        font-size: 12px;
+                    }
+                    Rectangle {
+                        height: 46px;
+                        background: #101720;
+                        border-radius: 6px;
+                        clip: true;
+                        for value[index] in root.history: Rectangle {
+                            x: 2px + index * 6px;
+                            y: 44px - 42px * value;
+                            width: 4px;
+                            height: 42px * value;
+                            border-radius: 2px;
+                            background: #2F6F6A;
+                        }
+                    }
                 }
-                Text {
-                    text: @tr("sota" => "Только те данные, которые телефон отдаёт штатно.");
-                    color: #7D8FA1;
-                    font-size: 12px;
-                    wrap: word-wrap;
-                }
-                for cell in root.cells: Rectangle {
-                    height: 96px;
+            }
+
+            if root.tab == 0 : Text {
+                text: root.disclaimer;
+                color: #5E6E7E;
+                font-size: 10px;
+                wrap: word-wrap;
+            }
+
+            // --- tab 1: cells ---------------------------------------------
+            if root.tab == 1 : Text {
+                text: @tr("sota" => "Соты в эфире");
+                color: #E8EDF2;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            if root.tab == 1 : Text {
+                text: @tr("sota" => "Только те данные, которые телефон отдаёт штатно.");
+                color: #7D8FA1;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+            if root.tab == 1 : VerticalLayout {
+                spacing: 12px;
+                vertical-stretch: 0;
+                for cell in root.cells : Rectangle {
+                    height: 100px;
+                    vertical-stretch: 0;
                     background: #141A22;
                     border-width: 1px;
                     border-color: #22303E;
@@ -554,8 +570,9 @@ export component AppWindow inherits Window {
                             Text {
                                 text: cell.identity;
                                 color: #E8EDF2;
-                                font-size: 14px;
+                                font-size: 13px;
                                 font-weight: 600;
+                                overflow: elide;
                             }
                             Rectangle {
                                 horizontal-stretch: 1;
@@ -573,6 +590,7 @@ export component AppWindow inherits Window {
                             text: cell.operator;
                             color: #8296A8;
                             font-size: 12px;
+                            overflow: elide;
                         }
                         HorizontalLayout {
                             spacing: 8px;
@@ -590,6 +608,7 @@ export component AppWindow inherits Window {
                                 text: cell.tags;
                                 color: #6C7D8E;
                                 font-size: 11px;
+                                overflow: elide;
                             }
                         }
                     }
@@ -600,58 +619,56 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-        }
 
-        // --- tab 2: journal -----------------------------------------------
-        Rectangle {
-            visible: root.tab == 2;
-            width: parent.width;
-            height: parent.height;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
-                Text {
-                    text: @tr("sota" => "Журнал");
-                    color: #E8EDF2;
-                    font-size: 18px;
-                    font-weight: 700;
-                }
-                Rectangle {
-                    height: 124px;
-                    background: #141A22;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 12px;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 8px;
-                        Text {
-                            text: @tr("sota" => "История CAI");
-                            color: #7D8FA1;
-                            font-size: 12px;
-                        }
-                        Rectangle {
-                            height: 60px;
-                            background: #101720;
-                            border-radius: 6px;
-                            for value[index] in root.history: Rectangle {
-                                x: 2px + index * 6px;
-                                y: 58px - 56px * value;
-                                width: 4px;
-                                height: 56px * value;
-                                border-radius: 2px;
-                                background: #2F6F6A;
-                            }
+            // --- tab 2: journal -------------------------------------------
+            if root.tab == 2 : Text {
+                text: @tr("sota" => "Журнал");
+                color: #E8EDF2;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            if root.tab == 2 : Rectangle {
+                height: 124px;
+                vertical-stretch: 0;
+                background: #141A22;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 12px;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("sota" => "История CAI");
+                        color: #7D8FA1;
+                        font-size: 12px;
+                    }
+                    Rectangle {
+                        height: 60px;
+                        background: #101720;
+                        border-radius: 6px;
+                        clip: true;
+                        for value[index] in root.history: Rectangle {
+                            x: 2px + index * 6px;
+                            y: 58px - 56px * value;
+                            width: 4px;
+                            height: 56px * value;
+                            border-radius: 2px;
+                            background: #2F6F6A;
                         }
                     }
                 }
-                Text {
-                    text: @tr("sota" => "Эпизоды аномалии");
-                    color: #8296A8;
-                    font-size: 12px;
-                }
-                for episode in root.episodes: Rectangle {
-                    height: 84px;
+            }
+            if root.tab == 2 : Text {
+                text: @tr("sota" => "Эпизоды аномалии");
+                color: #8296A8;
+                font-size: 12px;
+            }
+            if root.tab == 2 : VerticalLayout {
+                spacing: 12px;
+                vertical-stretch: 0;
+                for episode in root.episodes : Rectangle {
+                    height: 88px;
+                    vertical-stretch: 0;
                     background: #141A22;
                     border-width: 1px;
                     border-color: #22303E;
@@ -666,6 +683,7 @@ export component AppWindow inherits Window {
                                 color: #E8EDF2;
                                 font-size: 14px;
                                 font-weight: 600;
+                                overflow: elide;
                             }
                             Rectangle {
                                 horizontal-stretch: 1;
@@ -683,6 +701,7 @@ export component AppWindow inherits Window {
                             text: episode.summary;
                             color: #8296A8;
                             font-size: 12px;
+                            overflow: elide;
                         }
                         Text {
                             text: episode.length;
@@ -692,234 +711,172 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-        }
 
-        // --- tab 3: map ---------------------------------------------------
-        Rectangle {
-            visible: root.tab == 3;
-            width: parent.width;
-            height: parent.height;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
+            // --- tab 3: map -----------------------------------------------
+            if root.tab == 3 : Text {
+                text: @tr("sota" => "Карта");
+                color: #E8EDF2;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            if root.tab == 3 : Rectangle {
+                height: 210px;
+                vertical-stretch: 0;
+                background: #101720;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 12px;
                 Text {
-                    text: @tr("sota" => "Карта");
-                    color: #E8EDF2;
-                    font-size: 18px;
-                    font-weight: 700;
+                    x: 16px;
+                    y: 16px;
+                    width: parent.width - 32px;
+                    text: @tr("sota" => "Схематичная карта");
+                    color: #7D8FA1;
+                    font-size: 12px;
                 }
-                Rectangle {
-                    height: 240px;
-                    background: #101720;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 12px;
+                Text {
+                    x: 16px;
+                    y: 40px;
+                    width: parent.width - 32px;
+                    text: root.address;
+                    color: #E8EDF2;
+                    font-size: 15px;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                Text {
+                    x: 16px;
+                    y: 92px;
+                    width: parent.width - 32px;
+                    text: @tr("sota" => "Подложка OpenStreetMap подключается по запросу, с учётом политики использования.");
+                    color: #62717F;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+            }
+            if root.tab == 3 : SwitchRow {
+                label: @tr("sota" => "Слой OpenStreetMap");
+                hint: @tr("sota" => "Атрибуция и кэш обязательны");
+                checked: root.map-tiles;
+                toggled(value) => {
+                    root.toggle-map-tiles(value);
+                }
+            }
+            if root.tab == 3 : SwitchRow {
+                label: @tr("sota" => "Внешние источники");
+                hint: @tr("sota" => "OpenCelliD, геокодирование, высота");
+                checked: root.external-enabled;
+                toggled(value) => {
+                    root.toggle-external(value);
+                }
+            }
+            if root.tab == 3 : SwitchRow {
+                label: @tr("sota" => "Офлайн-режим");
+                hint: @tr("sota" => "Локальный алгоритм без сети");
+                checked: root.offline-mode;
+                toggled(value) => {
+                    root.toggle-offline(value);
+                }
+            }
+            if root.tab == 3 : ActionButton {
+                label: @tr("sota" => "Проверить доступность данных");
+                clicked => {
+                    root.check-cells();
+                }
+            }
+
+            // --- tab 4: settings ------------------------------------------
+            if root.tab == 4 : Text {
+                text: @tr("sota" => "Настройки");
+                color: #E8EDF2;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            if root.tab == 4 : SwitchRow {
+                label: @tr("sota" => "Мониторинг");
+                hint: @tr("sota" => "Пассивный сбор телеметрии");
+                checked: root.monitoring;
+                toggled(value) => {
+                    root.toggle-monitoring();
+                }
+            }
+            if root.tab == 4 : ActionButton {
+                label: @tr("sota" => "Экспорт данных");
+                clicked => {
+                    root.export-data();
+                }
+            }
+            if root.tab == 4 : ActionButton {
+                label: @tr("sota" => "Поделиться отчётом");
+                clicked => {
+                    root.share-report();
+                }
+            }
+            if root.tab == 4 : ActionButton {
+                label: @tr("sota" => "Сбросить базис");
+                clicked => {
+                    root.reset-baseline();
+                }
+            }
+            if root.tab == 4 : ActionButton {
+                label: @tr("sota" => "Очистить журнал");
+                clicked => {
+                    root.clear-history();
+                }
+            }
+            if root.tab == 4 : ActionButton {
+                label: @tr("sota" => "Проверить уведомление");
+                clicked => {
+                    root.test-notification();
+                }
+            }
+            if root.tab == 4 : Rectangle {
+                height: 104px;
+                vertical-stretch: 0;
+                background: #141A22;
+                border-width: 1px;
+                border-color: #22303E;
+                border-radius: 12px;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
                     Text {
-                        x: 16px;
-                        y: 16px;
-                        text: @tr("sota" => "Схематичная карта");
-                        color: #7D8FA1;
-                        font-size: 12px;
-                    }
-                    Text {
-                        x: 16px;
-                        y: 40px;
-                        width: root.width - 32px;
-                        text: root.address;
+                        text: @tr("sota" => "О приложении");
                         color: #E8EDF2;
-                        font-size: 15px;
+                        font-size: 14px;
                         font-weight: 600;
-                        wrap: word-wrap;
                     }
                     Text {
-                        x: 16px;
-                        y: 90px;
-                        width: root.width - 32px;
-                        text: @tr("sota" => "Подложка OpenStreetMap подключается по запросу, с учётом политики использования.");
-                        color: #62717F;
+                        width: parent.width;
+                        text: root.disclaimer;
+                        color: #7D8FA1;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
                 }
-                SwitchRow {
-                    label: @tr("sota" => "Слой OpenStreetMap");
-                    hint: @tr("sota" => "Атрибуция и кэш обязательны");
-                    checked: root.map-tiles;
-                    toggled(value) => {
-                        root.toggle-map-tiles(value);
-                    }
-                }
-                SwitchRow {
-                    label: @tr("sota" => "Внешние источники");
-                    hint: @tr("sota" => "OpenCelliD, геокодирование, высота");
-                    checked: root.external-enabled;
-                    toggled(value) => {
-                        root.toggle-external(value);
-                    }
-                }
-                SwitchRow {
-                    label: @tr("sota" => "Офлайн-режим");
-                    hint: @tr("sota" => "Локальный алгоритм без сети");
-                    checked: root.offline-mode;
-                    toggled(value) => {
-                        root.toggle-offline(value);
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Проверить доступность данных");
-                    clicked => {
-                        root.check-cells();
-                    }
-                }
             }
-        }
-
-        // --- tab 4: settings ---------------------------------------------
-        Rectangle {
-            visible: root.tab == 4;
-            width: parent.width;
-            height: parent.height;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
-                Text {
-                    text: @tr("sota" => "Настройки");
-                    color: #E8EDF2;
-                    font-size: 18px;
-                    font-weight: 700;
-                }
-                SwitchRow {
-                    label: @tr("sota" => "Мониторинг");
-                    hint: @tr("sota" => "Пассивный сбор телеметрии");
-                    checked: root.monitoring;
-                    toggled(value) => {
-                        root.toggle-monitoring();
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Экспорт данных");
-                    clicked => {
-                        root.export-data();
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Поделиться отчётом");
-                    clicked => {
-                        root.share-report();
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Сбросить базис");
-                    clicked => {
-                        root.reset-baseline();
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Очистить журнал");
-                    clicked => {
-                        root.clear-history();
-                    }
-                }
-                ActionButton {
-                    label: @tr("sota" => "Проверить уведомление");
-                    clicked => {
-                        root.test-notification();
-                    }
-                }
-                Rectangle {
-                    height: 96px;
-                    background: #141A22;
-                    border-width: 1px;
-                    border-color: #22303E;
-                    border-radius: 12px;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 6px;
-                        Text {
-                            text: @tr("sota" => "О приложении");
-                            color: #E8EDF2;
-                            font-size: 14px;
-                            font-weight: 600;
-                        }
-                        Text {
-                            width: parent.width;
-                            text: root.disclaimer;
-                            color: #7D8FA1;
-                            font-size: 11px;
-                            wrap: word-wrap;
-                        }
-                    }
-                }
-                Text {
-                    text: @tr("sota" => "Обновлено");
-                    color: #62717F;
-                    font-size: 11px;
-                }
-                Text {
-                    text: root.updated-label;
-                    color: #8296A8;
-                    font-size: 11px;
-                }
+            if root.tab == 4 : Text {
+                text: @tr("sota" => "Обновлено");
+                color: #62717F;
+                font-size: 11px;
             }
-        }
-
-        // --- cell detail overlay -----------------------------------------
-        Rectangle {
-            visible: root.detail-open;
-            width: parent.width;
-            height: parent.height;
-            background: rgba(0, 0, 0, 0.6);
-            TouchArea {
-                clicked => {
-                    root.close-detail();
-                }
-            }
-        }
-        Rectangle {
-            visible: root.detail-open;
-            x: 12px;
-            y: 40px;
-            width: parent.width - 24px;
-            height: parent.height - 80px;
-            background: #141A22;
-            border-width: 1px;
-            border-color: #2A3A4B;
-            border-radius: 14px;
-            VerticalLayout {
-                padding: 16px;
-                spacing: 10px;
-                Text {
-                    text: root.detail-title;
-                    color: #E8EDF2;
-                    font-size: 17px;
-                    font-weight: 700;
-                    wrap: word-wrap;
-                }
-                Text {
-                    width: parent.width;
-                    text: root.detail-body;
-                    color: #8296A8;
-                    font-size: 12px;
-                    wrap: word-wrap;
-                }
-                ActionButton {
-                    label: @tr("sota" => "Закрыть");
-                    primary: true;
-                    clicked => {
-                        root.close-detail();
-                    }
-                }
+            if root.tab == 4 : Text {
+                text: root.updated-label;
+                color: #8296A8;
+                font-size: 11px;
             }
         }
     }
 
     // ---------------------------------------------------------------- nav
     Rectangle {
-        y: root.height - 64px;
-        height: 64px;
+        y: root.height - 64px - root.safe-area-insets.bottom;
+        width: root.width;
+        height: 64px + root.safe-area-insets.bottom;
         background: #121821;
         HorizontalLayout {
             padding: 6px;
+            padding-bottom: 6px + root.safe-area-insets.bottom;
             spacing: 4px;
             for i in 5: Rectangle {
                 horizontal-stretch: 1;
@@ -944,6 +901,7 @@ export component AppWindow inherits Window {
                         color: root.tab == i ? #C9D6E2 : #6C7D8E;
                         font-size: 10px;
                         horizontal-alignment: TextHorizontalAlignment.center;
+                        overflow: elide;
                     }
                 }
                 TouchArea {
@@ -958,7 +916,7 @@ export component AppWindow inherits Window {
     // ---------------------------------------------------------------- toast
     Rectangle {
         visible: root.toast != "";
-        y: 70px;
+        y: 70px + root.safe-area-insets.top;
         height: 44px;
         x: 20px;
         width: root.width - 40px;
@@ -977,60 +935,122 @@ export component AppWindow inherits Window {
         }
     }
 
+    // ---------------------------------------------------------------- detail overlay
+    Rectangle {
+        visible: root.detail-open;
+        width: root.width;
+        height: root.height;
+        background: rgba(0, 0, 0, 0.6);
+        TouchArea {
+            clicked => {
+                root.close-detail();
+            }
+        }
+    }
+    Rectangle {
+        visible: root.detail-open;
+        x: 12px;
+        y: 40px + root.safe-area-insets.top;
+        width: root.width - 24px;
+        height: root.height - 80px - root.safe-area-insets.top - root.safe-area-insets.bottom;
+        background: #141A22;
+        border-width: 1px;
+        border-color: #2A3A4B;
+        border-radius: 14px;
+        Flickable {
+            width: 100%;
+            height: 100%;
+            VerticalLayout {
+                width: 100%;
+                padding: 16px;
+                spacing: 10px;
+                Text {
+                    width: parent.width;
+                    text: root.detail-title;
+                    color: #E8EDF2;
+                    font-size: 17px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Text {
+                    width: parent.width;
+                    text: root.detail-body;
+                    color: #8296A8;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                ActionButton {
+                    label: @tr("sota" => "Закрыть");
+                    primary: true;
+                    clicked => {
+                        root.close-detail();
+                    }
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- onboarding
     Rectangle {
         visible: root.onboarding;
         width: root.width;
         height: root.height;
         background: rgba(8, 11, 15, 0.94);
-        VerticalLayout {
-            padding: 26px;
-            spacing: 16px;
-            Text {
-                text: "SOTA SHIELD";
-                color: #6FD1C8;
-                font-size: 26px;
-                font-weight: 700;
-            }
-            Text {
-                width: parent.width;
-                text: @tr("sota" => "Пассивный монитор сотового эфира");
-                color: #E8EDF2;
-                font-size: 17px;
-                font-weight: 600;
-                wrap: word-wrap;
-            }
-            Text {
-                width: parent.width;
-                text: root.disclaimer;
-                color: #8296A8;
-                font-size: 13px;
-                wrap: word-wrap;
-            }
-            Text {
-                width: parent.width;
-                text: @tr("sota" => "Приложение не перехватывает трафик, не глушит и не собирает IMSI/IMEI. Оценка вероятностная и не является доказательством.");
-                color: #8296A8;
-                font-size: 12px;
-                wrap: word-wrap;
-            }
-            Rectangle {
-                horizontal-stretch: 1;
-                height: 1px;
-                background: #22303E;
-            }
-            Text {
-                width: parent.width;
-                text: @tr("sota" => "Система запросит доступ к геолокации и данным сети только когда это понадобится для оценки.");
-                color: #62717F;
-                font-size: 11px;
-                wrap: word-wrap;
-            }
-            ActionButton {
-                label: @tr("sota" => "Понятно, продолжить");
-                primary: true;
-                clicked => {
-                    root.finish-onboarding();
+        Flickable {
+            width: 100%;
+            height: 100%;
+            VerticalLayout {
+                width: 100%;
+                padding: 26px;
+                padding-top: 26px + root.safe-area-insets.top;
+                padding-bottom: 26px + root.safe-area-insets.bottom;
+                spacing: 16px;
+                Text {
+                    text: "SOTA SHIELD";
+                    color: #6FD1C8;
+                    font-size: 26px;
+                    font-weight: 700;
+                }
+                Text {
+                    width: parent.width;
+                    text: @tr("sota" => "Пассивный монитор сотового эфира");
+                    color: #E8EDF2;
+                    font-size: 17px;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                Text {
+                    width: parent.width;
+                    text: root.disclaimer;
+                    color: #8296A8;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    width: parent.width;
+                    text: @tr("sota" => "Приложение не перехватывает трафик, не глушит и не собирает IMSI/IMEI. Оценка вероятностная и не является доказательством.");
+                    color: #8296A8;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 1px;
+                    background: #22303E;
+                }
+                Text {
+                    width: parent.width;
+                    text: @tr("sota" => "Система запросит доступ к геолокации и данным сети только когда это понадобится для оценки.");
+                    color: #62717F;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+                ActionButton {
+                    label: @tr("sota" => "Понятно, продолжить");
+                    primary: true;
+                    clicked => {
+                        root.finish-onboarding();
+                    }
                 }
             }
         }
