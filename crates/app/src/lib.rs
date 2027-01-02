@@ -13,10 +13,8 @@ pub use controller::Controller;
 pub fn run(platform: Arc<dyn Platform>, db: Arc<Database>, net: Arc<ExternalClient>) {
     let ui = AppWindow::new().expect("не удалось создать окно Sota Shield");
     #[cfg(not(target_os = "android"))]
-    {
-        ui.set_width(400.0);
-        ui.set_height(820.0);
-    }
+    ui.window()
+        .set_size(slint::LogicalSize::new(400.0, 820.0));
     let _ = slint::select_bundled_translation("ru");
     let settings = db.load_settings().unwrap_or_else(|_| Settings::default());
     let controller = Controller::new(platform, db, net, settings);
